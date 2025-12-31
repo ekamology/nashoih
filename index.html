@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMS Kajian Kitab An-Nashoih Ad-Diniyyah Wal Washoya Al-Imaniyyah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+Arabic:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Base Styling */
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; color: #1f2937; }
+        
+        /* Sidebar Styling */
+        .sidebar { 
+            background-color: #064e3b; 
+            color: white; 
+            transition: transform 0.3s ease-in-out; 
+            /* Memastikan sidebar full height dan scrollable */
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-bottom: 5rem; /* Tambahan padding agar tidak menimpa footer developer */
+        }
+        /* Penyesuaian Link: Tambahkan ruang untuk ikon ceklis */
+        .sidebar-link, .submenu-link { 
+            display: flex; 
+            align-items: center; 
+            padding: 0.75rem 1rem; 
+            border-radius: 0.5rem; 
+            transition: background-color 0.2s; 
+            cursor: pointer; 
+        }
+        .sidebar-link:hover, .sidebar-link.active { background-color: #047857; }
+        .submenu { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; background-color: #065f46; border-radius: 0.5rem; margin-top: 0.25rem; }
+        .submenu.open { max-height: 1000px; transition: max-height 0.6s ease-in; }
+        .submenu-link { 
+            display: flex; /* Ubah ke flex untuk ikon ceklis */
+            justify-content: space-between;
+            padding: 0.5rem 1rem 0.5rem 2.5rem; 
+            font-size: 0.9rem; 
+            color: #d1fae5; 
+            transition: color 0.2s; 
+            cursor: pointer;
+        }
+        .submenu-link:hover, .submenu-link.active { color: white; background-color: rgba(255,255,255,0.1); }
+
+        /* Content Styling */
+        .main-content { transition: margin-left 0.3s; }
+        .content-section { display: none; animation: fadeIn 0.4s; }
+        .content-section.active { display: block; }
+        
+        .card { background-color: white; border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); padding: 2rem; margin-bottom: 2rem; border: 1px solid #e5e7eb; }
+        
+        /* Arabic Text */
+        .arab { font-family: 'Noto Sans Arabic', serif; text-align: right; font-size: 1.25rem; line-height: 2.4; font-weight: 600; color: #111827; }
+        
+        /* Boxes */
+        .quote-box { background-color: #ecfdf5; border-right: 4px solid #10b981; padding: 1.25rem; border-radius: 0.5rem; margin-bottom: 1rem; }
+        .quote-num { display: inline-block; background-color: #10b981; color: white; width: 24px; height: 24px; text-align: center; line-height: 24px; border-radius: 50%; font-size: 0.75rem; margin-right: 0.5rem; float: right; margin-left: 10px; }
+        
+        .dalil-section h5 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: #b91c1c; }
+        /* Memperbaiki warna background dalil agar kontras dengan terjemahan Indonesia yang baru */
+        .dalil-item { 
+            background-color: #fff8f8; 
+            border-left: 4px solid #ef4444; 
+            padding: 1rem; 
+            margin-bottom: 0.75rem; 
+            border-radius: 0.375rem; 
+        }
+        
+        .pengayaan-box { background-color: #eff6ff; border-left: 4px solid #3b82f6; padding: 1.5rem; border-radius: 0.5rem; }
+        
+        /* Quiz Styling */
+        .quiz-container { max-width: 800px; margin: 0 auto; }
+        .quiz-slide { display: none; }
+        .quiz-slide.active { display: block; }
+        .option-label { display: flex; align-items: center; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem; margin-bottom: 0.5rem; cursor: pointer; transition: all 0.2s; }
+        .option-label:hover { background-color: #f3f4f6; border-color: #9ca3af; }
+        .option-input:checked + .option-text { font-weight: 600; color: #064e3b; }
+        /* Hapus styling untuk checked di sini karena akan ditangani JS saat feedback */
+        .option-label.correct { background-color: #d1fae5 !important; border-color: #10b981 !important; }
+        .option-label.incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Custom Button classes (Fixing missing classes) */
+        .lms-button {
+            @apply bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg transition duration-200 shadow-md;
+        }
+        .lms-secondary-button {
+            @apply bg-gray-200 text-gray-700 hover:bg-gray-300 font-bold py-2 px-4 rounded-lg transition duration-200 shadow-sm;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+        
+        /* New Hint Styling */
+        .correct-hint { background-color: #d1fae5; border-left-color: #059669; color: #064e3b; }
+        .incorrect-hint { background-color: #fee2e2; border-left-color: #dc2626; color: #991b1b; }
+        .regular-hint { background-color: #fef3c7; border-left-color: #f59e0b; color: #92400e; }
+        
+        /* New Atsar Styling */
+        .atsar-item { 
+            background-color: #fff;
+            border-left: 4px solid #3b82f6; 
+            padding: 1rem; 
+            margin-bottom: 0.75rem; 
+            border-radius: 0.375rem; 
+            border: 1px solid #e5e7eb;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Mobile Header -->
+    <div class="md:hidden fixed w-full bg-white z-50 shadow-sm flex justify-between items-center p-4">
+        <span class="font-bold text-lg text-emerald-900">Nashoihud Diniyyah</span>
+        <button id="menu-btn" class="text-gray-700 focus:outline-none">
+            <i class="fas fa-bars text-xl"></i>
+        </button>
+    </div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar fixed top-0 left-0 h-full w-72 z-40 transform -translate-x-full md:translate-x-0 pt-20 md:pt-6">
+        <div class="px-6 mb-8">
+            <h1 class="text-2xl font-bold">LMS Kitab</h1>
+            <p class="text-xs text-emerald-200 mt-1">An-Nashoih Ad-Diniyyah</p>
+            
+            <!-- Progres Bar Pembacaan -->
+            <div class="mt-4">
+                <p class="text-xs font-semibold text-emerald-100 mb-1">Progres Baca: <span id="progress-text">0%</span></p>
+                <div class="w-full bg-emerald-700 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-yellow-400 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-content">
+            <nav class="px-4 space-y-1">
+                <!-- PENTING: Panggil loadContent dengan referensi elemen untuk mengupdate class active -->
+                <div class="sidebar-link active" data-id="home" onclick="loadContent('home', this)">
+                    <i class="fas fa-home w-6"></i> <span>Beranda & Introduksi</span>
+                </div>
+                <div class="sidebar-link" data-id="biografi" onclick="loadContent('biografi', this)">
+                    <i class="fas fa-user-tie w-6"></i> <span>Biografi Penulis</span>
+                </div>
+                
+                <!-- Dropdown Isi Kitab -->
+                <div>
+                    <div class="sidebar-link justify-between" onclick="toggleSubmenu('submenu-kitab')">
+                        <div class="flex items-center"><i class="fas fa-book-open w-6"></i> <span>Isi Kitab</span></div>
+                        <i class="fas fa-chevron-down text-xs transition-transform transform" id="arrow-submenu-kitab"></i>
+                    </div>
+                    <div id="submenu-kitab" class="submenu">
+                        <!-- Tambahkan data-content-id untuk pelacakan progres, dan ikon ceklis -->
+                        <a class="submenu-link" data-content-id="bab-mukadimah" onclick="loadContent('bab-mukadimah', this)"><span>01. Mukadimah</span><i class="fas fa-check-circle text-xs text-transparent"></i></a>
+                        <a class="submenu-link" data-content-id="bab-takwa" onclick="loadContent('bab-takwa', this)"><span>02. Takwa</span><i class="fas fa-check-circle text-xs text-transparent"></i></a>
+                        <a class="submenu-link" data-content-id="bab-ilmu" onclick="loadContent('bab-ilmu', this)"><span>03. Ilmu & Kewajibannya</span><i class="fas fa-check-circle text-xs text-transparent"></i></a>
+                        <a class="submenu-link" data-content-id="bab-shalat" onclick="loadContent('bab-shalat', this)"><span>04. Shalat & Keutamaannya</span><i class="fas fa-check-circle text-xs text-transparent"></i></a>
+                        <a class="submenu-link" data-content-id="bab-zakat" onclick="loadContent('bab-zakat', this)"><span>05. Zakat & Sedekah</span><i class="fas fa-check-circle text-xs text-transparent"></i></a>
+                        <a class="submenu-link" data-content-id="bab-puasa" onclick="loadContent('bab-puasa', this)"><span>06. Puasa</span><i class="fas fa-check-circle text-xs text-transparent"></i></a>
+                        <a class="submenu-link" data-content-id="bab-haji" onclick="loadContent('bab-haji', this)"><span>07. Haji</span><i class="fas fa-check-circle text-xs text-transparent"></i></a>
+                        <a class="submenu-link" data-content-id="bab-quran" onclick="loadContent('bab-quran', this)"><span>08. Al-Qur'an & Dzikir</span><i class="fas fa-check-circle text-xs text-transparent"></i></a>
+                        <a class="submenu-link" data-content-id="bab-amar" onclick="loadContent('bab-amar', this)"><span>09. Amar Ma'ruf & Jihad</span><i class="fas fa-check-circle text-xs text-transparent"></i></a>
+                        <a class="submenu-link" data-content-id="bab-hak" onclick="loadContent('bab-hak', this)"><span>10. Hak-Hak & Kekuasaan</span><i class="fas fa-check-circle text-xs text-transparent"></i></a>
+                        <a class="submenu-link" data-content-id="bab-halal" onclick="loadContent('bab-halal', this)"><span>11. Makanan Halal & Wara'</span><i class="fas fa-check-circle text-xs text-transparent"></i></a>
+                        <a class="submenu-link" data-content-id="bab-hati" onclick="loadContent('bab-hati', this)"><span>12. Penyakit Hati</span><i class="fas fa-check-circle text-xs text-transparent"></i></a>
+                        <a class="submenu-link" data-content-id="bab-selamat" onclick="loadContent('bab-selamat', this)"><span>13. Perkara Keselamatan</span><i class="fas fa-check-circle text-xs text-transparent"></i></a>
+                        <a class="submenu-link" data-content-id="bab-aqidah" onclick="loadContent('bab-aqidah', this)"><span>14. Akidah Aswaja</span><i class="fas fa-check-circle text-xs text-transparent"></i></a>
+                        <a class="submenu-link" data-content-id="bab-penutup" onclick="loadContent('bab-penutup', this)"><span>15. Penutup</span><i class="fas fa-check-circle text-xs text-transparent"></i></a>
+                    </div>
+                </div>
+
+                <div class="sidebar-link" data-id="infografik" onclick="loadContent('infografik', this)">
+                    <i class="fas fa-chart-pie w-6"></i> <span>Infografik Analisa</span>
+                </div>
+                <div class="sidebar-link" data-id="quiz" onclick="loadContent('quiz', this)">
+                    <i class="fas fa-clipboard-check w-6"></i> <span>Quiz Evaluasi</span>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Developer credit diposisikan di luar scrollable content -->
+        <div class="w-full p-4 bg-emerald-900 text-xs text-emerald-200">
+            <p class="font-bold">Developed by Eka Rahmat Hidayat</p>
+            <p>0857-10000-292 | IG: @ngopi.hijrah</p>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content md:ml-72 p-6 pt-20 md:pt-10 min-h-screen">
+        
+        <!-- SECTION: BERANDA -->
+        <div id="home" class="content-section active">
+            <header class="mb-8">
+                <h1 class="text-3xl font-extrabold text-gray-800 mb-2">An-Nashoih Ad-Diniyyah</h1>
+                <p class="text-gray-600 text-lg">Wal Washoya Al-Imaniyyah (Nasehat Agama & Wasiat Keimanan)</p>
+            </header>
+            
+            <div class="card">
+                <h2 class="text-2xl font-bold text-emerald-800 mb-4 border-b pb-2">Sekilas Tentang Kitab</h2>
+                <p class="text-gray-700 leading-relaxed mb-6">
+                    Kitab ini adalah salah satu mahakarya Al-Imam Al-Haddad yang paling komprehensif. Berisi intisari ajaran Islam yang mencakup aspek Aqidah, Syariah, dan Akhlak (Tasawuf). Kitab ini disusun sebagai "Ilmu Hal" (ilmu yang dibutuhkan setiap saat) bagi seorang hamba yang ingin menempuh jalan akhirat dengan selamat. Di dalamnya terdapat nasehat yang menyentuh hati, peringatan dari kelalaian, serta bimbingan praktis ibadah dan muamalah sosial.
+                </p>
+                <div class="bg-emerald-50 border-l-4 border-emerald-600 p-4 rounded">
+                    <p class="font-semibold text-emerald-800 mb-2"><i class="fas fa-quote-left mr-2"></i>Testimoni Ulama</p>
+                    <p class="text-gray-700 italic">"Barangsiapa yang ingin memperbaiki hatinya dan lurus dalam agamanya, hendaklah ia melazimkan membaca kitab ini, karena ia bagaikan air hujan yang menghidupkan bumi yang mati."</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION: BIOGRAFI -->
+        <div id="biografi" class="content-section">
+            <div class="card">
+                <h2 class="text-2xl font-bold text-emerald-800 mb-4 border-b pb-2">Biografi Penulis: Imam Abdullah bin Alawi Al-Haddad</h2>
+                
+                <div class="relative border-l-4 border-emerald-200 ml-3 space-y-10 my-8">
+                    <!-- Timeline Item -->
+                    <div class="relative pl-8">
+                        <div class="absolute -left-2.5 top-1 w-5 h-5 bg-emerald-600 rounded-full border-4 border-white"></div>
+                        <h4 class="font-bold text-lg text-gray-800">1044 H (Kelahiran)</h4>
+                        <p class="text-gray-600">Lahir di Subair, pinggiran kota Tarim, Hadramaut, Yaman pada malam Senin, 5 Safar. Beliau kehilangan penglihatan di masa kecil namun Allah menggantinya dengan cahaya bashirah yang tajam.</p>
+                    </div>
+                    
+                    <div class="relative pl-8">
+                        <div class="absolute -left-2.5 top-1 w-5 h-5 bg-emerald-600 rounded-full border-4 border-white"></div>
+                        <h4 class="font-bold text-lg text-gray-800">Masa Menuntut Ilmu</h4>
+                        <p class="text-gray-600">Belajar kepada ulama besar zamannya seperti Al-Habib Umar bin Abdurrahman Al-Attas, Al-Habib Aqil bin Abdurrahman Al-Saqqaf, dan lainnya. Beliau menghafal Al-Quran dan berbagai matan ilmu sejak dini.</p>
+                    </div>
+
+                     <div class="relative pl-8">
+                        <div class="absolute -left-2.5 top-1 w-5 h-5 bg-emerald-600 rounded-full border-4 border-white"></div>
+                        <h4 class="font-bold text-lg text-gray-800">Karya Tulis</h4>
+                        <p class="text-gray-600">Menulis puluhan kitab monumental seperti <em>Risalatul Muawanah</em>, <em>Ad-Da'wah At-Tammah</em>, dan <em>An-Nashoih Ad-Diniyyah</em> yang menjadi rujukan umat Islam di seluruh dunia hingga kini.</p>
+                    </div>
+
+                    <div class="relative pl-8">
+                        <div class="absolute -left-2.5 top-1 w-5 h-5 bg-emerald-600 rounded-full border-4 border-white"></div>
+                        <h4 class="font-bold text-lg text-gray-800">1132 H (Wafat)</h4>
+                        <p class="text-gray-600">Wafat pada hari Selasa, 7 Dzulqa'dah di Tarim dan dimakamkan di pemakaman Zanbal. Beliau dikenal sebagai <em>Syaikhul Islam</em> dan <em>Qutbud Da'wah wal Irsyad</em>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION: INFOGRAFIK -->
+        <div id="infografik" class="content-section">
+            <div class="card">
+                <h2 class="text-2xl font-bold text-emerald-800 mb-4 border-b pb-2">Infografik Analisa Kitab</h2>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="font-bold mb-4 text-gray-700">Komposisi Dalil (Estimasi)</h3>
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm mb-1"><span>Al-Qur'an</span> <span>40%</span></div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5"><div class="bg-emerald-600 h-2.5 rounded-full" style="width: 40%"></div></div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm mb-1"><span>Al-Hadits</span> <span>45%</span></div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5"><div class="bg-blue-600 h-2.5 rounded-full" style="width: 45%"></div></div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm mb-1"><span>Atsar / Qaul Ulama</span> <span>15%</span></div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5"><div class="bg-amber-500 h-2.5 rounded-full" style="width: 15%"></div></div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-bold mb-4 text-gray-700">Fokus Pembahasan</h3>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><i class="fas fa-heart text-red-500 mr-2"></i> <strong>Tazkiyatun Nafs:</strong> Pembersihan hati dari penyakit rohani.</li>
+                            <li><i class="fas fa-balance-scale text-blue-500 mr-2"></i> <strong>Fiqih Praktis:</strong> Panduan ibadah yang benar sesuai syariat.</li>
+                            <li><i class="fas fa-users text-green-500 mr-2"></i> <strong>Muamalah:</strong> Etika sosial dan hak sesama manusia.</li>
+                            <li><i class="fas fa-star text-yellow-500 mr-2"></i> <strong>Dakwah:</strong> Semangat amar ma'ruf nahi munkar.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DYNAMIC CONTENT CONTAINER FOR CHAPTERS -->
+        <div id="chapter-container"></div>
+        <div id="dynamic-chapter-view" class="content-section card"></div>
+
+        <!-- SECTION: QUIZ (FULL CONTENT) -->
+        <section id="quiz" class="content-section card">
+            <h2 class="text-2xl font-bold text-emerald-800 mb-4 border-b pb-2"><i class="fas fa-question-circle mr-3"></i> Quiz Evaluasi Pemahaman Kitab (50 Pilihan Ganda)</h2>
+            <p class="text-lg text-gray-700 mb-6">Uji pemahaman Anda terhadap seluruh isi Kitab. Jawablah setiap pertanyaan dan gunakan tombol navigasi. Setiap jawaban yang benar bernilai 2 poin (Total 100 poin).</p>
+            
+            <form id="quiz-form" class="space-y-6">
+                <div id="quiz-slides-container">
+                    <!-- Soal 1 -->
+                    <div class="quiz-question-container question-slide active" data-q-index="1">
+                        <p class="font-semibold mb-2">1. Apa fokus utama Kitab An-Nashoih Ad-Diniyyah Wal Washoya Al-Imaniyyah, menurut deskripsi kitab?</p>
+                        <label class="block mb-1 option-label" for="q1-a"><input type="radio" name="q1" value="a" required class="option-input mr-3 option-text" id="q1-a"> (A) Fiqih Muamalah dan Hukum Perdagangan.</label>
+                        <label class="block mb-1 option-label" for="q1-b"><input type="radio" name="q1" value="b" class="option-input mr-3 option-text" id="q1-b"> (B) Ilmu Akhlak/Tasawuf Praktis dan Ilmu Hal.</label>
+                        <label class="block mb-1 option-label" for="q1-c"><input type="radio" name="q1" value="c" class="option-input mr-3 option-text" id="q1-c"> (C) Sejarah Perang dan Riwayat Khulafaur Rasyidin.</label>
+                        <label class="block mb-1 option-label" for="q1-d"><input type="radio" name="q1" value="d" class="option-input mr-3 option-text" id="q1-d"> (D) Ilmu Tafsir dan Ilmu Hadits Kontemporer.</label>
+                        <!-- Ganti dari hidden hint-content ke container yang akan diisi hint dinamis -->
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+                    
+                    <!-- Soal 2 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="2">
+                        <p class="font-semibold mb-2">2. Siapakah guru Imam Al-Haddad di Mekkah?</p>
+                        <label class="block mb-1 option-label" for="q2-a"><input type="radio" name="q2" value="a" required class="option-input mr-3 option-text" id="q2-a"> (A) Al-Habib Umar bin Abdurrahman Al-'Aththas.</label>
+                        <label class="block mb-1 option-label" for="q2-b"><input type="radio" name="q2" value="b" class="option-input mr-3 option-text" id="q2-b"> (B) Imam Al-Ghazali.</label>
+                        <label class="block mb-1 option-label" for="q2-c"><input type="radio" name="q2" value="c" class="option-input mr-3 option-text" id="q2-c"> (C) Al-Imam Al-'Allamah Sayyid Muhammad bin Alawi As-Saqqaf.</label>
+                        <label class="block mb-1 option-label" for="q2-d"><input type="radio" name="q2" value="d" class="option-input mr-3 option-text" id="q2-d"> (D) Al-Habib Ahmad bin Zain Al-Hubaishi.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 3 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="3">
+                        <p class="font-semibold mb-2">3. Menurut ulama yang dikutip Imam Haddad, apa arti Takwa yang sebenar-benarnya (Haqqa Tuqatih)?</p>
+                        <label class="block mb-1 option-label" for="q3-a"><input type="radio" name="q3" value="a" required class="option-input mr-3 option-text" id="q3-a"> (A) Allah ditaati, diingat, dan disyukuri.</label>
+                        <label class="block mb-1 option-label" for="q3-b"><input type="radio" name="q3" value="b" class="option-input mr-3 option-text" id="q3-b"> (B) Hanya melaksanakan rukun Islam secara dzahir.</label>
+                        <label class="block mb-1 option-label" for="q3-c"><input type="radio" name="q3" value="c" class="option-input mr-3 option-text" id="q3-c"> (C) Menghindari dosa kecil dan mengabaikan dosa besar.</label>
+                        <label class="block mb-1 option-label" for="q3-d"><input type="radio" name="q3" value="d" class="option-input mr-3 option-text" id="q3-d"> (D) Bersikap zuhud dan mengabaikan urusan duniawi.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 4 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="4">
+                        <p class="font-semibold mb-2">4. Menggunakan Qadha' dan Qadar sebagai dalih untuk membenarkan maksiat menurut Imam Al-Haddad adalah:</p>
+                        <label class="block mb-1 option-label" for="q4-a"><input type="radio" name="q4" value="a" required class="option-input mr-3 option-text" id="q4-a"> (A) Dosa yang lebih besar daripada maksiat itu sendiri.</label>
+                        <label class="block mb-1 option-label" for="q4-b"><input type="radio" name="q4" value="b" class="option-input mr-3 option-text" id="q4-b"> (B) Sikap yang dibenarkan oleh Jabariyah.</label>
+                        <label class="block mb-1 option-label" for="q4-c"><input type="radio" name="q4" value="c" class="option-input mr-3 option-text" id="q4-c"> (C) Sikap yang hanya berlaku untuk perkara musibah.</label>
+                        <label class="block mb-1 option-label" for="q4-d"><input type="radio" name="q4" value="d" class="option-input mr-3 option-text" id="q4-d"> (D) Perkara yang dianjurkan untuk menenangkan diri.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+                    
+                    <!-- Soal 5 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="5">
+                        <p class="font-semibold mb-2">5. Sifat apakah yang menjadi penentu utama agar seorang 'alim dapat mengambil manfaat dari ilmunya?</p>
+                        <label class="block mb-1 option-label" for="q5-a"><input type="radio" name="q5" value="a" required class="option-input mr-3 option-text" id="q5-a"> (A) Banyak mengajar dan berdebat.</label>
+                        <label class="block mb-1 option-label" for="q5-b"><input type="radio" name="q5" value="b" class="option-input mr-3 option-text" id="q5-b"> (B) Mengamalkan ilmu tersebut (amal shalih).</label>
+                        <label class="block mb-1 option-label" for="q5-c"><input type="radio" name="q5" value="c" class="option-input mr-3 option-text" id="q5-c"> (C) Memiliki hafalan Al-Qur'an dan Hadits yang kuat.</label>
+                        <label class="block mb-1 option-label" for="q5-d"><input type="radio" name="q5" value="d" class="option-input mr-3 option-text" id="q5-d"> (D) Meraih gelar ulama besar di zamannya.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 6 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="6">
+                        <p class="font-semibold mb-2">6. Apa perumpamaan kedudukan shalat dalam agama Islam yang disebutkan Imam Al-Haddad?</p>
+                        <label class="block mb-1 option-label" for="q6-a"><input type="radio" name="q6" value="a" required class="option-input mr-3 option-text" id="q6-a"> (A) Perisai bagi hati.</label>
+                        <label class="block mb-1 option-label" for="q6-b"><input type="radio" name="q6" value="b" class="option-input mr-3 option-text" id="q6-b"> (B) Kepala bagi jasad.</label>
+                        <label class="block mb-1 option-label" for="q6-c"><input type="radio" name="q6" value="c" class="option-input mr-3 option-text" id="q6-c"> (C) Pondasi dari amal.</label>
+                        <label class="block mb-1 option-label" for="q6-d"><input type="radio" name="q6" value="d" class="option-input mr-3 option-text" id="q6-d"> (D) Pakaian bagi ruh.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 7 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="7">
+                        <p class="font-semibold mb-2">7. Berapa derajat keutamaan shalat berjamaah dibandingkan shalat sendirian?</p>
+                        <label class="block mb-1 option-label" for="q7-a"><input type="radio" name="q7" value="a" required class="option-input mr-3 option-text" id="q7-a"> (A) Dua puluh tujuh derajat.</label>
+                        <label class="block mb-1 option-label" for="q7-b"><input type="radio" name="q7" value="b" class="option-input mr-3 option-text" id="q7-b"> (B) Dua puluh lima derajat.</label>
+                        <label class="block mb-1 option-label" for="q7-c"><input type="radio" name="q7" value="c" class="option-input mr-3 option-text" id="q7-c"> (C) Tujuh puluh derajat.</label>
+                        <label class="block mb-1 option-label" for="q7-d"><input type="radio" name="q7" value="d" class="option-input mr-3 option-text" id="q7-d"> (D) Seratus derajat.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 8 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="8">
+                        <p class="font-semibold mb-2">8. Apa yang membedakan shalat seorang hamba yang diterima pahalanya secara sempurna dengan yang hanya sepertienam/sepersepuluh?</p>
+                        <label class="block mb-1 option-label" for="q8-a"><input type="radio" name="q8" value="a" required class="option-input mr-3 option-text" id="q8-a"> (A) Kualitas bacaan Al-Qur'an.</label>
+                        <label class="block mb-1 option-label" for="q8-b"><input type="radio" name="q8" value="b" class="option-input mr-3 option-text" id="q8-b"> (B) Kehadiran anggota badan yang sempurna.</label>
+                        <label class="block mb-1 option-label" for="q8-c"><input type="radio" name="q8" value="c" class="option-input mr-3 option-text" id="q8-c"> (C) Lama waktu shalat yang didirikan.</label>
+                        <label class="block mb-1 option-label" for="q8-d"><input type="radio" name="q8" value="d" class="option-input mr-3 option-text" id="q8-d"> (D) Tingkat Khusyu' (kesadaran hati) dalam shalat.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 9 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="9">
+                        <p class="font-semibold mb-2">9. Apa hukum asal dari `warā` (kehati-hatian) dalam agama?</p>
+                        <label class="block mb-1 option-label" for="q9-a"><input type="radio" name="q9" value="a" required class="option-input mr-3 option-text" id="q9-a"> (A) Perkara yang wajib bagi setiap Muslim.</label>
+                        <label class="block mb-1 option-label" for="q9-b"><input type="radio" name="q9" value="b" class="option-input mr-3 option-text" id="q9-b"> (B) Perkara yang dilarang karena meremehkan rezeki Allah.</label>
+                        <label class="block mb-1 option-label" for="q9-c"><input type="radio" name="q9" value="c" class="option-input mr-3 option-text" id="q9-c"> (C) Sebaik-baik perkara dalam agama (khairu dinikum).</label>
+                        <label class="block mb-1 option-label" for="q9-d"><input type="radio" name="q9" value="d" class="option-input mr-3 option-text" id="q9-d"> (D) Hanya berlaku bagi ulama besar.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 10 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="10">
+                        <p class="font-semibold mb-2">10. Mengapa puasa Bulan Ramadhan memiliki keutamaan yang besar?</p>
+                        <label class="block mb-1 option-label" for="q10-a"><input type="radio" name="q10" value="a" required class="option-input mr-3 option-text" id="q10-a"> (A) Pahala nafilah (sunnah) setara 70 fardhu, dan fardhu dilipatgandakan 70 kali lipat fardhu lainnya.</label>
+                        <label class="block mb-1 option-label" for="q10-b"><input type="radio" name="q10" value="b" class="option-input mr-3 option-text" id="q10-b"> (B) Karena Bulan Ramadhan adalah bulan pertobatan bagi seluruh umat manusia.</label>
+                        <label class="block mb-1 option-label" for="q10-c"><input type="radio" name="q10" value="c" class="option-input mr-3 option-text" id="q10-c"> (C) Karena Bulan Ramadhan adalah satu-satunya bulan yang disebut dalam Al-Qur'an.</label>
+                        <label class="block mb-1 option-label" for="q10-d"><input type="radio" name="q10" value="d" class="option-input mr-3 option-text" id="q10-d"> (D) Karena Iblis dibelenggu dan syetan dirantai.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 11 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="11">
+                        <p class="font-semibold mb-2">11. Manakah yang termasuk dari adab Haji yang ditekankan oleh Imam Al-Haddad?</p>
+                        <label class="block mb-1 option-label" for="q11-a"><input type="radio" name="q11" value="a" required class="option-input mr-3 option-text" id="q11-a"> (A) Berhaji dengan biaya minimalis.</label>
+                        <label class="block mb-1 option-label" for="q11-b"><input type="radio" name="q11" value="b" class="option-input mr-3 option-text" id="q11-b"> (B) Mengganti seluruh pakaian dengan kain ihram.</label>
+                        <label class="block mb-1 option-label" for="q11-c"><input type="radio" name="q11" value="c" class="option-input mr-3 option-text" id="q11-c"> (C) Menghindari keributan (rafats) dan kefasikan (fusuq).</label>
+                        <label class="block mb-1 option-label" for="q11-d"><input type="radio" name="q11" value="d" class="option-input mr-3 option-text" id="q11-d"> (D) Menjauhi perdebatan dengan sesama jamaah.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+                    
+                    <!-- Soal 12 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="12">
+                        <p class="font-semibold mb-2">12. Bagaimana adab yang paling penting saat membaca Al-Qur'an menurut Imam Al-Haddad?</p>
+                        <label class="block mb-1 option-label" for="q12-a"><input type="radio" name="q12" value="a" required class="option-input mr-3 option-text" id="q12-a"> (A) Menyelesaikan khatam sebanyak-banyaknya.</label>
+                        <label class="block mb-1 option-label" for="q12-b"><input type="radio" name="q12" value="b" class="option-input mr-3 option-text" id="q12-b"> (B) Membaca dengan suara keras agar didengar orang lain.</label>
+                        <label class="block mb-1 option-label" for="q12-c"><input type="radio" name="q12" value="c" class="option-input mr-3 option-text" id="q12-c"> (C) Mentadabburi dan memahami maknanya (khusyu' batin).</label>
+                        <label class="block mb-1 option-label" for="q12-d"><input type="radio" name="q12" value="d" class="option-input mr-3 option-text" id="q12-d"> (D) Membaca sesuai dengan qira'at tujuh.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 13 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="13">
+                        <p class="font-semibold mb-2">13. Apa tingkatan Amar Ma'ruf Nahi Munkar terlemah yang masih dianggap iman?</p>
+                        <label class="block mb-1 option-label" for="q13-a"><input type="radio" name="q13" value="a" required class="option-input mr-3 option-text" id="q13-a"> (A) Dengan hati.</label>
+                        <label class="block mb-1 option-label" for="q13-b"><input type="radio" name="q13" value="b" class="option-input mr-3 option-text" id="q13-b"> (B) Dengan lisan.</label>
+                        <label class="block mb-1 option-label" for="q13-c"><input type="radio" name="q13" value="c" class="option-input mr-3 option-text" id="q13-c"> (C) Dengan tangan (kekuatan).</label>
+                        <label class="block mb-1 option-label" for="q13-d"><input type="radio" name="q13" value="d" class="option-input mr-3 option-text" id="q13-d"> (D) Dengan tulisan.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 14 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="14">
+                        <p class="font-semibold mb-2">14. Apa yang disifatkan Nabi saw sebagai "Jihad Akbar" (Jihad Besar)?</p>
+                        <label class="block mb-1 option-label" for="q14-a"><input type="radio" name="q14" value="a" required class="option-input mr-3 option-text" id="q14-a"> (A) Jihad melawan musuh di medan perang.</label>
+                        <label class="block mb-1 option-label" for="q14-b"><input type="radio" name="q14" value="b" class="option-input mr-3 option-text" id="q14-b"> (B) Jihad melawan hawa nafsu.</label>
+                        <label class="block mb-1 option-label" for="q14-c"><input type="radio" name="q14" value="c" class="option-input mr-3 option-text" id="q14-c"> (C) Mengatakan kalimat kebenaran di depan pemimpin dzalim.</label>
+                        <label class="block mb-1 option-label" for="q14-d"><input type="radio" name="q14" value="d" class="option-input mr-3 option-text" id="q14-d"> (D) Menuntut ilmu agama.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 15 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="15">
+                        <p class="font-semibold mb-2">15. Bagaimana Imam Haddad menggambarkan urusan kekuasaan (kepemimpinan)?</p>
+                        <label class="block mb-1 option-label" for="q15-a"><input type="radio" name="q15" value="a" required class="option-input mr-3 option-text" id="q15-a"> (A) Permulaannya penyesalan, pertengahannya hinaan, dan akhirnya siksaan.</label>
+                        <label class="block mb-1 option-label" for="q15-b"><input type="radio" name="q15" value="b" class="option-input mr-3 option-text" id="q15-b"> (B) Urusan duniawi yang pasti membawa rahmat Allah.</label>
+                        <label class="block mb-1 option-label" for="q15-c"><input type="radio" name="q15" value="c" class="option-input mr-3 option-text" id="q15-c"> (C) Urusan yang wajib dijauhi oleh semua orang.</label>
+                        <label class="block mb-1 option-label" for="q15-d"><input type="radio" name="q15" value="d" class="option-input mr-3 option-text" id="q15-d"> (D) Permulaannya hinaan, pertengahannya penyesalan, dan ujungnya adalah siksaan di hari kiamat.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 16 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="16">
+                        <p class="font-semibold mb-2">16. Apa yang dilarang bagi seorang anak untuk dikatakan kepada kedua orang tuanya?</p>
+                        <label class="block mb-1 option-label" for="q16-a"><input type="radio" name="q16" value="a" required class="option-input mr-3 option-text" id="q16-a"> (A) Perkataan 'ya'.</label>
+                        <label class="block mb-1 option-label" for="q16-b"><input type="radio" name="q16" value="b" class="option-input mr-3 option-text" id="q16-b"> (B) Perkataan 'ah' (uf).</label>
+                        <label class="block mb-1 option-label" for="q16-c"><input type="radio" name="q16" value="c" class="option-input mr-3 option-text" id="q16-c"> (C) Perkataan 'terserah'.</label>
+                        <label class="block mb-1 option-label" for="q16-d"><input type="radio" name="q16" value="d" class="option-input mr-3 option-text" id="q16-d"> (D) Perkataan 'baik'.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 17 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="17">
+                        <p class="font-semibold mb-2">17. Bagaimana cara terbaik orang tua menolong anak-anak mereka agar berbakti?</p>
+                        <label class="block mb-1 option-label" for="q17-a"><input type="radio" name="q17" value="a" required class="option-input mr-3 option-text" id="q17-a"> (A) Memaafkan mereka dan tidak terlalu menuntut hak dari mereka.</label>
+                        <label class="block mb-1 option-label" for="q17-b"><input type="radio" name="q17" value="b" class="option-input mr-3 option-text" id="q17-b"> (B) Mengancam mereka dengan doa keburukan.</label>
+                        <label class="block mb-1 option-label" for="q17-c"><input type="radio" name="q17" value="c" class="option-input mr-3 option-text" id="q17-c"> (C) Menuntut semua hak dengan tegas.</label>
+                        <label class="block mb-1 option-label" for="q17-d"><input type="radio" name="q17" value="d" class="option-input mr-3 option-text" id="q17-d"> (D) Mengabaikan mereka agar mereka mandiri.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 18 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="18">
+                        <p class="font-semibold mb-2">18. Apa yang termasuk tiga perkara yang Allah haramkan surga atas pelakunya?</p>
+                        <label class="block mb-1 option-label" for="q18-a"><input type="radio" name="q18" value="a" required class="option-input mr-3 option-text" id="q18-a"> (A) Pemutus silaturahmi, pezina, dan orang yang sombong.</label>
+                        <label class="block mb-1 option-label" for="q18-b"><input type="radio" name="q18" value="b" class="option-input mr-3 option-text" id="q18-b"> (B) Orang yang riya', kikir, dan pendusta.</label>
+                        <label class="block mb-1 option-label" for="q18-c"><input type="radio" name="q18" value="c" class="option-input mr-3 option-text" id="q18-c"> (C) Orang yang menipu, memakan harta riba, dan pemutus silaturahmi.</label>
+                        <label class="block mb-1 option-label" for="q18-d"><input type="radio" name="q18" value="d" class="option-input mr-3 option-text" id="q18-d"> (D) Peminum Khamr, pendurhaka orang tua (`āq`), dan dayyuts.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 19 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="19">
+                        <p class="font-semibold mb-2">19. Apa nilai sedekah yang diberikan kepada kerabat yang berhati busuk (`kāsyiḥ`)?</p>
+                        <label class="block mb-1 option-label" for="q19-a"><input type="radio" name="q19" value="a" required class="option-input mr-3 option-text" id="q19-a"> (A) Hanya sedekah.</label>
+                        <label class="block mb-1 option-label" for="q19-b"><input type="radio" name="q19" value="b" class="option-input mr-3 option-text" id="q19-b"> (B) Sedekah dan Jihad.</label>
+                        <label class="block mb-1 option-label" for="q19-c"><input type="radio" name="q19" value="c" class="option-input mr-3 option-text" id="q19-c"> (C) Sedekah dan silaturahmi.</label>
+                        <label class="block mb-1 option-label" for="q19-d"><input type="radio" name="q19" value="d" class="option-input mr-3 option-text" id="q19-d"> (D) Sedekah dan Warā`.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 20 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="20">
+                        <p class="font-semibold mb-2">20. Apa bahaya terbesar dari mengonsumsi barang haram terhadap ibadah?</p>
+                        <label class="block mb-1 option-label" for="q20-a"><input type="radio" name="q20" value="a" required class="option-input mr-3 option-text" id="q20-a"> (A) Membuat pakaian menjadi haram.</label>
+                        <label class="block mb-1 option-label" for="q20-b"><input type="radio" name="q20" value="b" class="option-input mr-3 option-text" id="q20-b"> (B) Menyebabkan doa tidak terkabul (tertolak).</label>
+                        <label class="block mb-1 option-label" for="q20-c"><input type="radio" name="q20" value="c" class="option-input mr-3 option-text" id="q20-c"> (C) Membuat tubuh menjadi lemas untuk shalat.</label>
+                        <label class="block mb-1 option-label" for="q20-d"><input type="radio" name="q20" value="d" class="option-input mr-3 option-text" id="q20-d"> (D) Membuat rezeki menjadi sempit.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 21 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="21">
+                        <p class="font-semibold mb-2">21. Apa definisi `Riya` yang paling tepat menurut konteks Imam Haddad?</p>
+                        <label class="block mb-1 option-label" for="q21-a"><input type="radio" name="q21" value="a" required class="option-input mr-3 option-text" id="q21-a"> (A) Mencari kedudukan di hati manusia dengan menampakkan amal akhirat.</label>
+                        <label class="block mb-1 option-label" for="q21-b"><input type="radio" name="q21" value="b" class="option-input mr-3 option-text" id="q21-b"> (B) Melakukan amal karena ingin dilihat Allah saja.</label>
+                        <label class="block mb-1 option-label" for="q21-c"><input type="radio" name="q21" value="c" class="option-input mr-3 option-text" id="q21-c"> (C) Melakukan amal karena mengharap pujian di dunia.</label>
+                        <label class="block mb-1 option-label" for="q21-d"><input type="radio" name="q21" value="d" class="option-input mr-3 option-text" id="q21-d"> (D) Menghindari semua amal agar tidak dinilai orang lain.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 22 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="22">
+                        <p class="font-semibold mb-2">22. Apa batasan Sombong yang membuat pelakunya tidak masuk surga?</p>
+                        <label class="block mb-1 option-label" for="q22-a"><input type="radio" name="q22" value="a" required class="option-input mr-3 option-text" id="q22-a"> (A) Sombong dengan harta.</label>
+                        <label class="block mb-1 option-label" for="q22-b"><input type="radio" name="q22" value="b" class="option-input mr-3 option-text" id="q22-b"> (B) Sombong dengan nasab.</label>
+                        <label class="block mb-1 option-label" for="q22-c"><input type="radio" name="q22" value="c" class="option-input mr-3 option-text" id="q22-c"> (C) Sombong dengan amal ibadah.</label>
+                        <label class="block mb-1 option-label" for="q22-d"><input type="radio" name="q22" value="d" class="option-input mr-3 option-text" id="q22-d"> (D) Sombong meskipun sebesar atom (benih) di dalam hati.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 23 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="23">
+                        <p class="font-semibold mb-2">23. Apa yang menjadi bahaya terbesar dari sifat dengki (`hasad`)?</p>
+                        <label class="block mb-1 option-label" for="q23-a"><input type="radio" name="q23" value="a" required class="option-input mr-3 option-text" id="q23-a"> (A) Menghilangkan rasa suka cita di hati.</label>
+                        <label class="block mb-1 option-label" for="q23-b"><input type="radio" name="q23" value="b" class="option-input mr-3 option-text" id="q23-b"> (B) Membuat tidur malam menjadi tidak nyenyak.</label>
+                        <label class="block mb-1 option-label" for="q23-c"><input type="radio" name="q23" value="c" class="option-input mr-3 option-text" id="q23-c"> (C) Memakan kebaikan seperti api memakan kayu bakar.</label>
+                        <label class="block mb-1 option-label" for="q23-d"><input type="radio" name="q23" value="d" class="option-input mr-3 option-text" id="q23-d"> (D) Membuat rezeki menjadi seret.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 24 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="24">
+                        <p class="font-semibold mb-2">24. Mengapa cinta dunia (`hubb ad-dunya`) disebut sebagai pangkal segala kesalahan (`ra'su kulli khathii`ah`)?</p>
+                        <label class="block mb-1 option-label" for="q24-a"><input type="radio" name="q24" value="a" required class="option-input mr-3 option-text" id="q24-a"> (A) Karena dunia adalah tempat syetan bersemayam.</label>
+                        <label class="block mb-1 option-label" for="q24-b"><input type="radio" name="q24" value="b" class="option-input mr-3 option-text" id="q24-b"> (B) Karena dunia melalaikan hati dari mengingat akhirat.</label>
+                        <label class="block mb-1 option-label" for="q24-c"><input type="radio" name="q24" value="c" class="option-input mr-3 option-text" id="q24-c"> (C) Karena dunia membuat manusia ingin hidup abadi.</label>
+                        <label class="block mb-1 option-label" for="q24-d"><input type="radio" name="q24" value="d" class="option-input mr-3 option-text" id="q24-d"> (D) Karena dunia penuh dengan kemewahan haram.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 25 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="25">
+                        <p class="font-semibold mb-2">25. Apa definisi Taubat yang paling benar dan mencakup semua aspek?</p>
+                        <label class="block mb-1 option-label" for="q25-a"><input type="radio" name="q25" value="a" required class="option-input mr-3 option-text" id="q25-a"> (A) Menyesal, meninggalkan dosa, dan bertekad tidak mengulanginya lagi.</label>
+                        <label class="block mb-1 option-label" for="q25-b"><input type="radio" name="q25" value="b" class="option-input mr-3 option-text" id="q25-b"> (B) Hanya menyesal dan memohon ampunan Allah.</label>
+                        <label class="block mb-1 option-label" for="q25-c"><input type="radio" name="q25" value="c" class="option-input mr-3 option-text" id="q25-c"> (C) Mengganti dosa dengan amal baik tanpa menyesal.</label>
+                        <label class="block mb-1 option-label" for="q25-d"><input type="radio" name="q25" value="d" class="option-input mr-3 option-text" id="q25-d"> (D) Meninggalkan semua urusan duniawi.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+                    
+                    <!-- Soal 26 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="26">
+                        <p class="font-semibold mb-2">26. Mengapa seorang mukmin sejati harus memiliki rasa Harapan (`Rajā`) dan Cemas (`Khawf`) secara seimbang?</p>
+                        <label class="block mb-1 option-label" for="q26-a"><input type="radio" name="q26" value="a" required class="option-input mr-3 option-text" id="q26-a"> (A) Agar tidak melakukan dosa besar.</label>
+                        <label class="block mb-1 option-label" for="q26-b"><input type="radio" name="q26" value="b" class="option-input mr-3 option-text" id="q26-b"> (B) Agar amalnya diterima oleh Allah.</label>
+                        <label class="block mb-1 option-label" for="q26-c"><input type="radio" name="q26" value="c" class="option-input mr-3 option-text" id="q26-c"> (C) Agar ia bisa mengendalikan hawa nafsunya.</label>
+                        <label class="block mb-1 option-label" for="q26-d"><input type="radio" name="q26" value="d" class="option-input mr-3 option-text" id="q26-d"> (D) Agar tidak putus asa dari rahmat Allah dan tidak merasa aman dari makar-Nya.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 27 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="27">
+                        <p class="font-semibold mb-2">27. Apa definisi Sabar yang paling tepat?</p>
+                        <label class="block mb-1 option-label" for="q27-a"><input type="radio" name="q27" value="a" required class="option-input mr-3 option-text" id="q27-a"> (A) Menahan diri dari sakit dan musibah.</label>
+                        <label class="block mb-1 option-label" for="q27-b"><input type="radio" name="q27" value="b" class="option-input mr-3 option-text" id="q27-b"> (B) Tidak berkeluh kesah di hadapan manusia.</label>
+                        <label class="block mb-1 option-label" for="q27-c"><input type="radio" name="q27" value="c" class="option-input mr-3 option-text" id="q27-c"> (C) Menahan diri dari maksiat dan ketaatan serta saat musibah.</label>
+                        <label class="block mb-1 option-label" for="q27-d"><input type="radio" name="q27" value="d" class="option-input mr-3 option-text" id="q27-d"> (D) Membalas keburukan dengan kebaikan.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+                    
+                    <!-- Soal 28 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="28">
+                        <p class="font-semibold mb-2">28. Apa balasan terbesar yang didapatkan oleh orang yang bersyukur?</p>
+                        <label class="block mb-1 option-label" for="q28-a"><input type="radio" name="q28" value="a" required class="option-input mr-3 option-text" id="q28-a"> (A) Diampuni semua dosanya.</label>
+                        <label class="block mb-1 option-label" for="q28-b"><input type="radio" name="q28" value="b" class="option-input mr-3 option-text" id="q28-b"> (B) Ditambahkan nikmatnya (QS. Ibrahim: 7).</label>
+                        <label class="block mb-1 option-label" for="q28-c"><input type="radio" name="q28" value="c" class="option-input mr-3 option-text" id="q28-c"> (C) Dihilangkan semua musibahnya.</label>
+                        <label class="block mb-1 option-label" for="q28-d"><input type="radio" name="q28" value="d" class="option-input mr-3 option-text" id="q28-d"> (D) Dicintai oleh seluruh manusia.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 29 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="29">
+                        <p class="font-semibold mb-2">29. Apa hakikat Zuhud yang paling tepat menurut para ulama salaf?</p>
+                        <label class="block mb-1 option-label" for="q29-a"><input type="radio" name="q29" value="a" required class="option-input mr-3 option-text" id="q29-a"> (A) Meninggalkan segala sesuatu yang tidak bermanfaat untuk akhirat.</label>
+                        <label class="block mb-1 option-label" for="q29-b"><input type="radio" name="q29" value="b" class="option-input mr-3 option-text" id="q29-b"> (B) Hanya mengenakan pakaian yang kasar dan sedikit makan.</label>
+                        <label class="block mb-1 option-label" for="q29-c"><input type="radio" name="q29" value="c" class="option-input mr-3 option-text" id="q29-c"> (C) Mengabaikan harta kekayaan dan hidup miskin.</label>
+                        <label class="block mb-1 option-label" for="q29-d"><input type="radio" name="q29" value="d" class="option-input mr-3 option-text" id="q29-d"> (D) Mengharamkan harta duniawi atas dirinya.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 30 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="30">
+                        <p class="font-semibold mb-2">30. Apa yang harus menyertai tawakkal yang benar?</p>
+                        <label class="block mb-1 option-label" for="q30-a"><input type="radio" name="q30" value="a" required class="option-input mr-3 option-text" id="q30-a"> (A) Pasrah tanpa melakukan usaha (ikhtiar).</label>
+                        <label class="block mb-1 option-label" for="q30-b"><input type="radio" name="q30" value="b" class="option-input mr-3 option-text" id="q30-b"> (B) Menghindari semua urusan duniawi.</label>
+                        <label class="block mb-1 option-label" for="q30-c"><input type="radio" name="q30" value="c" class="option-input mr-3 option-text" id="q30-c"> (C) Meminta kepada Allah tanpa beramal.</label>
+                        <label class="block mb-1 option-label" for="q30-d"><input type="radio" name="q30" value="d" class="option-input mr-3 option-text" id="q30-d"> (D) Melakukan sebab-sebab (ikhtiar) dengan keyakinan bahwa hasilnya dari Allah.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 31 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="31">
+                        <p class="font-semibold mb-2">31. Apa yang merupakan penguat tali keimanan (`awtsaqu 'urāl īmān`)?</p>
+                        <label class="block mb-1 option-label" for="q31-a"><input type="radio" name="q31" value="a" required class="option-input mr-3 option-text" id="q31-a"> (A) Banyak shalat dan puasa.</label>
+                        <label class="block mb-1 option-label" for="q31-b"><input type="radio" name="q31" value="b" class="option-input mr-3 option-text" id="q31-b"> (B) Menjauhi segala maksiat.</label>
+                        <label class="block mb-1 option-label" for="q31-c"><input type="radio" name="q31" value="c" class="option-input mr-3 option-text" id="q31-c"> (C) Cinta karena Allah dan benci karena Allah.</label>
+                        <label class="block mb-1 option-label" for="q31-d"><input type="radio" name="q31" value="d" class="option-input mr-3 option-text" id="q31-d"> (D) Bersedekah di waktu luang.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 32 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="32">
+                        <p class="font-semibold mb-2">32. Apa yang menjadi tanda bahwa seseorang telah rela Allah sebagai Tuhannya?</p>
+                        <label class="block mb-1 option-label" for="q32-a"><input type="radio" name="q32" value="a" required class="option-input mr-3 option-text" id="q32-a"> (A) Menghindari kesulitan dan hanya menerima yang mudah.</label>
+                        <label class="block mb-1 option-label" for="q32-b"><input type="radio" name="q32" value="b" class="option-input mr-3 option-text" id="q32-b"> (B) Menerima segala aturan, pilihan-Nya, dan pahitnya ketentuan-Nya.</label>
+                        <label class="block mb-1 option-label" for="q32-c"><input type="radio" name="q32" value="c" class="option-input mr-3 option-text" id="q32-c"> (C) Memohon agar takdir yang buruk diubah.</label>
+                        <label class="block mb-1 option-label" for="q32-d"><input type="radio" name="q32" value="d" class="option-input mr-3 option-text" id="q32-d"> (D) Hanya mentaati perintah dan melupakan larangan.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 33 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="33">
+                        <p class="font-semibold mb-2">33. Apa tujuan utama dari penyusunan Kitab An-Nashoih Ad-Diniyyah?</p>
+                        <label class="block mb-1 option-label" for="q33-a"><input type="radio" name="q33" value="a" required class="option-input mr-3 option-text" id="q33-a"> (A) Agar penulisan ini ikhlas semata-mata karena-Nya dan mendekatkan ke surga.</label>
+                        <label class="block mb-1 option-label" for="q33-b"><input type="radio" name="q33" value="b" class="option-input mr-3 option-text" id="q33-b"> (B) Untuk menanggapi polemik agama di zamannya.</label>
+                        <label class="block mb-1 option-label" for="q33-c"><input type="radio" name="q33" value="c" class="option-input mr-3 option-text" id="q33-c"> (C) Untuk menjadi rujukan utama mazhab Syafi'i.</label>
+                        <label class="block mb-1 option-label" for="q33-d"><input type="radio" name="q33" value="d" class="option-input mr-3 option-text" id="q33-d"> (D) Untuk mendokumentasikan semua riwayat hadits tentang akhlak.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 34 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="34">
+                        <p class="font-semibold mb-2">34. Apa fokus utama `Tafakkur` (Perenungan) yang dianjurkan Imam Al-Haddad?</p>
+                        <label class="block mb-1 option-label" for="q34-a"><input type="radio" name="q34" value="a" required class="option-input mr-3 option-text" id="q34-a"> (A) Merenungkan kekayaan duniawi.</label>
+                        <label class="block mb-1 option-label" for="q34-b"><input type="radio" name="q34" value="b" class="option-input mr-3 option-text" id="q34-b"> (B) Merenungkan nasib orang lain.</label>
+                        <label class="block mb-1 option-label" for="q34-c"><input type="radio" name="q34" value="c" class="option-input mr-3 option-text" id="q34-c"> (C) Merenungkan ilmu yang sudah dipelajari.</label>
+                        <label class="block mb-1 option-label" for="q34-d"><input type="radio" name="q34" value="d" class="option-input mr-3 option-text" id="q34-d"> (D) Merenungkan kematian, keadaan setelahnya, dan kedekatan ajal.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 35 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="35">
+                        <p class="font-semibold mb-2">35. Bagaimana Nabi Muhammad SAW menasehati Ibnu Umar tentang hidup di dunia?</p>
+                        <label class="block mb-1 option-label" for="q35-a"><input type="radio" name="q35" value="a" required class="option-input mr-3 option-text" id="q35-a"> (A) Jadilah orang yang bekerja keras dan menumpuk harta.</label>
+                        <label class="block mb-1 option-label" for="q35-b"><input type="radio" name="q35" value="b" class="option-input mr-3 option-text" id="q35-b"> (B) Jadilah orang yang selalu menunggu esok hari.</label>
+                        <label class="block mb-1 option-label" for="q35-c"><input type="radio" name="q35" value="c" class="option-input mr-3 option-text" id="q35-c"> (C) Jadilah seperti orang yang asing atau orang yang melewati jalan.</label>
+                        <label class="block mb-1 option-label" for="q35-d"><input type="radio" name="q35" value="d" class="option-input mr-3 option-text" id="q35-d"> (D) Jadilah seperti orang yang tertidur lelap.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+                    
+                    <!-- Soal 36 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="36">
+                        <p class="font-semibold mb-2">36. Apa yang menjadi ciri utama golongan yang selamat (`Al-Firqah An-Nājiyah`)?</p>
+                        <label class="block mb-1 option-label" for="q36-a"><input type="radio" name="q36" value="a" required class="option-input mr-3 option-text" id="q36-a"> (A) Mengikuti pendapat ulama yang paling baru.</label>
+                        <label class="block mb-1 option-label" for="q36-b"><input type="radio" name="q36" value="b" class="option-input mr-3 option-text" id="q36-b"> (B) Golongan yang tetap berada di jalan yang ditempuh Nabi dan para Sahabatnya.</label>
+                        <label class="block mb-1 option-label" for="q36-c"><input type="radio" name="q36" value="c" class="option-input mr-3 option-text" id="q36-c"> (C) Golongan yang paling banyak jumlahnya di seluruh dunia.</label>
+                        <label class="block mb-1 option-label" for="q36-d"><input type="radio" name="q36" value="d" class="option-input mr-3 option-text" id="q36-d"> (D) Golongan yang paling gigih dalam berdebat.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 37 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="37">
+                        <p class="font-semibold mb-2">37. Kapan kewajiban mencari ilmu (`fardhu 'ain`) gugur bagi seseorang yang ingin menikah?</p>
+                        <label class="block mb-1 option-label" for="q37-a"><input type="radio" name="q37" value="a" required class="option-input mr-3 option-text" id="q37-a"> (A) Setelah ia mengetahui hukum jual beli dan nikah secara umum.</label>
+                        <label class="block mb-1 option-label" for="q37-b"><input type="radio" name="q37" value="b" class="option-input mr-3 option-text" id="q37-b"> (B) Setelah ia menjadi ulama besar.</label>
+                        <label class="block mb-1 option-label" for="q37-c"><input type="radio" name="q37" value="c" class="option-input mr-3 option-text" id="q37-c"> (C) Tidak ada waktu gugur, harus terus mencari ilmu.</label>
+                        <label class="block mb-1 option-label" for="q37-d"><input type="radio" name="q37" value="d" class="option-input mr-3 option-text" id="q37-d"> (D) Setelah ia mampu menafkahi istrinya.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 38 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="38">
+                        <p class="font-semibold mb-2">38. Mengapa seorang hakim dilarang menerima uang suap?</p>
+                        <label class="block mb-1 option-label" for="q38-a"><input type="radio" name="q38" value="a" required class="option-input mr-3 option-text" id="q38-a"> (A) Karena suap akan membuat rakyat miskin.</label>
+                        <label class="block mb-1 option-label" for="q38-b"><input type="radio" name="q38" value="b" class="option-input mr-3 option-text" id="q38-b"> (B) Karena hal itu diharamkan oleh penguasa.</label>
+                        <label class="block mb-1 option-label" for="q38-c"><input type="radio" name="q38" value="c" class="option-input mr-3 option-text" id="q38-c"> (C) Karena suap hanya untuk kepentingan pribadi.</label>
+                        <label class="block mb-1 option-label" for="q38-d"><input type="radio" name="q38" value="d" class="option-input mr-3 option-text" id="q38-d"> (D) Karena Nabi saw melaknat si penyuap, penerima suap, dan perantaranya.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 39 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="39">
+                        <p class="font-semibold mb-2">39. Selain memakan harta yatim secara zalim, perbuatan apa yang dosanya setara (sebesar) dengan itu?</p>
+                        <label class="block mb-1 option-label" for="q39-a"><input type="radio" name="q39" value="a" required class="option-input mr-3 option-text" id="q39-a"> (A) Memutuskan silaturahmi.</label>
+                        <label class="block mb-1 option-label" for="q39-b"><input type="radio" name="q39" value="b" class="option-input mr-3 option-text" id="q39-b"> (B) Berbuat riya' dalam ibadah.</label>
+                        <label class="block mb-1 option-label" for="q39-c"><input type="radio" name="q39" value="c" class="option-input mr-3 option-text" id="q39-c"> (C) Memakan harta wakaf secara zalim.</label>
+                        <label class="block mb-1 option-label" for="q39-d"><input type="radio" name="q39" value="d" class="option-input mr-3 option-text" id="q39-d"> (D) Mencuri harta tetangga.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 40 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="40">
+                        <p class="font-semibold mb-2">40. Apa yang menjadi perisai (`wijā'`) bagi pemuda yang belum mampu menikah?</p>
+                        <label class="block mb-1 option-label" for="q40-a"><input type="radio" name="q40" value="a" required class="option-input mr-3 option-text" id="q40-a"> (A) Membaca Al-Qur'an.</label>
+                        <label class="block mb-1 option-label" for="q40-b"><input type="radio" name="q40" value="b" class="option-input mr-3 option-text" id="q40-b"> (B) Berpuasa.</label>
+                        <label class="block mb-1 option-label" for="q40-c"><input type="radio" name="q40" value="c" class="option-input mr-3 option-text" id="q40-c"> (C) Memperbanyak zikir.</label>
+                        <label class="block mb-1 option-label" for="q40-d"><input type="radio" name="q40" value="d" class="option-input mr-3 option-text" id="q40-d"> (D) Melakukan jihad.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 41 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="41">
+                        <p class="font-semibold mb-2">41. Apa perbuatan pedagang yang dibenci Allah (`yakrahu Allah`)?</p>
+                        <label class="block mb-1 option-label" for="q41-a"><input type="radio" name="q41" value="a" required class="option-input mr-3 option-text" id="q41-a"> (A) Sumpah yang dusta.</label>
+                        <label class="block mb-1 option-label" for="q41-b"><input type="radio" name="q41" value="b" class="option-input mr-3 option-text" id="q41-b"> (B) Memberi diskon besar.</label>
+                        <label class="block mb-1 option-label" for="q41-c"><input type="radio" name="q41" value="c" class="option-input mr-3 option-text" id="q41-c"> (C) Menjual barang mahal.</label>
+                        <label class="block mb-1 option-label" for="q41-d"><input type="radio" name="q41" value="d" class="option-input mr-3 option-text" id="q41-d"> (D) Menjual makanan.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 42 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="42">
+                        <p class="font-semibold mb-2">42. Hadits Nabi menyebutkan bahwa Riba terbagi menjadi 73 pintu. Pintu Riba yang paling ringan diibaratkan seperti:</p>
+                        <label class="block mb-1 option-label" for="q42-a"><input type="radio" name="q42" value="a" required class="option-input mr-3 option-text" id="q42-a"> (A) Memakan harta anak yatim.</label>
+                        <label class="block mb-1 option-label" for="q42-b"><input type="radio" name="q42" value="b" class="option-input mr-3 option-text" id="q42-b"> (B) Meminum khamr.</label>
+                        <label class="block mb-1 option-label" for="q42-c"><input type="radio" name="q42" value="c" class="option-input mr-3 option-text" id="q42-c"> (C) Mencuri di siang hari.</label>
+                        <label class="block mb-1 option-label" for="q42-d"><input type="radio" name="q42" value="d" class="option-input mr-3 option-text" id="q42-d"> (D) Seseorang berzina dengan ibunya.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 43 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="43">
+                        <p class="font-semibold mb-2">43. Apa yang dimaksud dengan `Ghibah` (Menggunjing)?</p>
+                        <label class="block mb-1 option-label" for="q43-a"><input type="radio" name="q43" value="a" required class="option-input mr-3 option-text" id="q43-a"> (A) Berbicara tentang kebaikan orang lain.</label>
+                        <label class="block mb-1 option-label" for="q43-b"><input type="radio" name="q43" value="b" class="option-input mr-3 option-text" id="q43-b"> (B) Berbicara tentang keburukan orang lain yang tidak ada padanya.</label>
+                        <label class="block mb-1 option-label" for="q43-c"><input type="radio" name="q43" value="c" class="option-input mr-3 option-text" id="q43-c"> (C) Berbicara tentang keburukan orang lain yang ada padanya tanpa izin.</label>
+                        <label class="block mb-1 option-label" for="q43-d"><input type="radio" name="q43" value="d" class="option-input mr-3 option-text" id="q43-d"> (D) Membicarakan urusan duniawi.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 44 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="44">
+                        <p class="font-semibold mb-2">44. Apa perbuatan yang disamakan dosanya oleh Nabi SAW dengan mencela seorang mukmin?</p>
+                        <label class="block mb-1 option-label" for="q44-a"><input type="radio" name="q44" value="a" required class="option-input mr-3 option-text" id="q44-a"> (A) Berbuat syirik.</label>
+                        <label class="block mb-1 option-label" for="q44-b"><input type="radio" name="q44" value="b" class="option-input mr-3 option-text" id="q44-b"> (B) Berbuat fasik.</label>
+                        <label class="block mb-1 option-label" for="q44-c"><input type="radio" name="q44" value="c" class="option-input mr-3 option-text" id="q44-c"> (C) Berbuat riya'.</label>
+                        <label class="block mb-1 option-label" for="q44-d"><input type="radio" name="q44" value="d" class="option-input mr-3 option-text" id="q44-d"> (D) Berbuat sombong.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 45 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="45">
+                        <p class="font-semibold mb-2">45. Apa yang menjadi inti (`inti`) dan pusat segala sesuatu di dalam diri manusia?</p>
+                        <label class="block mb-1 option-label" for="q45-a"><input type="radio" name="q45" value="a" required class="option-input mr-3 option-text" id="q45-a"> (A) Hati (Al-Qalb).</label>
+                        <label class="block mb-1 option-label" for="q45-b"><input type="radio" name="q45" value="b" class="option-input mr-3 option-text" id="q45-b"> (B) Pikiran (Al-Aql).</label>
+                        <label class="block mb-1 option-label" for="q45-c"><input type="radio" name="q45" value="c" class="option-input mr-3 option-text" id="q45-c"> (C) Jasad (Al-Jasad).</label>
+                        <label class="block mb-1 option-label" for="q45-d"><input type="radio" name="q45" value="d" class="option-input mr-3 option-text" id="q45-d"> (D) Anggota tubuh (Al-Jawāriḥ).</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 46 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="46">
+                        <p class="font-semibold mb-2">46. Apa bahaya utama dari `Thūl al-Amal` (Angan-angan Panjang)?</p>
+                        <label class="block mb-1 option-label" for="q46-a"><input type="radio" name="q46" value="a" required class="option-input mr-3 option-text" id="q46-a"> (A) Membuat amal menjadi riya'.</label>
+                        <label class="block mb-1 option-label" for="q46-b"><input type="radio" name="q46" value="b" class="option-input mr-3 option-text" id="q46-b"> (B) Menyebabkan ketakutan kepada Allah.</label>
+                        <label class="block mb-1 option-label" for="q46-c"><input type="radio" name="q46" value="c" class="option-input mr-3 option-text" id="q46-c"> (C) Membuat diri menjadi sombong.</label>
+                        <label class="block mb-1 option-label" for="q46-d"><input type="radio" name="q46" value="d" class="option-input mr-3 option-text" id="q46-d"> (D) Melalaikan akhirat dan menunda-nunda amal shalih.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 47 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="47">
+                        <p class="font-semibold mb-2">47. Mengapa orang yang berdosa yang tidak bertaubat, kelak saat kematian datang, akan memohon untuk dikembalikan ke dunia?</p>
+                        <label class="block mb-1 option-label" for="q47-a"><input type="radio" name="q47" value="a" required class="option-input mr-3 option-text" id="q47-a"> (A) Untuk membalas dendam kepada musuhnya.</label>
+                        <label class="block mb-1 option-label" for="q47-b"><input type="radio" name="q47" value="b" class="option-input mr-3 option-text" id="q47-b"> (B) Untuk mengumpulkan lebih banyak harta.</label>
+                        <label class="block mb-1 option-label" for="q47-c"><input type="radio" name="q47" value="c" class="option-input mr-3 option-text" id="q47-c"> (C) Untuk berbuat amal yang saleh terhadap yang telah ia tinggalkan.</label>
+                        <label class="block mb-1 option-label" for="q47-d"><input type="radio" name="q47" value="d" class="option-input mr-3 option-text" id="q47-d"> (D) Untuk meminta maaf kepada orang tua.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 48 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="48">
+                        <p class="font-semibold mb-2">48. Mengapa menahan zakat termasuk dosa besar yang dapat menyebabkan `su'ul khātimah`?</p>
+                        <label class="block mb-1 option-label" for="q48-a"><input type="radio" name="q48" value="a" required class="option-input mr-3 option-text" id="q48-a"> (A) Karena membuat fakir miskin marah.</label>
+                        <label class="block mb-1 option-label" for="q48-b"><input type="radio" name="q48" value="b" class="option-input mr-3 option-text" id="q48-b"> (B) Karena termasuk meninggalkan kewajiban rukun Islam yang dzahir.</label>
+                        <label class="block mb-1 option-label" for="q48-c"><input type="radio" name="q48" value="c" class="option-input mr-3 option-text" id="q48-c"> (C) Karena ia menipu pemerintah.</label>
+                        <label class="block mb-1 option-label" for="q48-d"><input type="radio" name="q48" value="d" class="option-input mr-3 option-text" id="q48-d"> (D) Karena ia melupakan hak Allah.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 49 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="49">
+                        <p class="font-semibold mb-2">49. Apa yang diharamkan Allah dalam jual beli Riba?</p>
+                        <label class="block mb-1 option-label" for="q49-a"><input type="radio" name="q49" value="a" required class="option-input mr-3 option-text" id="q49-a"> (A) Jual beli barang ribawi yang berbeda jenis harus kontan dan sama timbangan/takarannya.</label>
+                        <label class="block mb-1 option-label" for="q49-b"><input type="radio" name="q49" value="b" class="option-input mr-3 option-text" id="q49-b"> (B) Jual beli barang ribawi yang sama jenisnya harus kontan dan sama timbangan/takarannya.</label>
+                        <label class="block mb-1 option-label" for="q49-c"><input type="radio" name="q49" value="c" class="option-input mr-3 option-text" id="q49-c"> (C) Jual beli barang yang tidak ada nilainya.</label>
+                        <label class="block mb-1 option-label" for="q49-d"><input type="radio" name="q49" value="d" class="option-input mr-3 option-text" id="q49-d"> (D) Jual beli barang yang tidak disepakati harganya.</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+
+                    <!-- Soal 50 -->
+                    <div class="quiz-question-container question-slide hidden" data-q-index="50">
+                        <p class="font-semibold mb-2">50. Apa posisi Ahlussunnah wal Jama'ah mengenai Qadha' dan Qadar dibandingkan Jabariyah dan Mu'tazilah?</p>
+                        <label class="block mb-1 option-label" for="q50-a"><input type="radio" name="q50" value="a" required class="option-input mr-3 option-text" id="q50-a"> (A) Sepenuhnya sependapat dengan Jabariyah (manusia tak punya pilihan).</label>
+                        <label class="block mb-1 option-label" for="q50-b"><input type="radio" name="q50" value="b" class="option-input mr-3 option-text" id="q50-b"> (B) Sepenuhnya sependapat dengan Mu'tazilah (manusia menciptakan perbuatannya).</label>
+                        <label class="block mb-1 option-label" for="q50-c"><input type="radio" name="q50" value="c" class="option-input mr-3 option-text" id="q50-c"> (C) Condong kepada Jabariyah namun membenarkan amal.</label>
+                        <label class="block mb-1 option-label" for="q50-d"><input type="radio" name="q50" value="d" class="option-input mr-3 option-text" id="q50-d"> (D) Berada di tengah-tengah (semua ciptaan Allah, namun manusia memiliki ikhtiar/pilihan).</label>
+                        <div class="dynamic-hint mt-2 p-2 border-l-4 text-sm hidden"></div>
+                    </div>
+                </div>
+
+                <!-- Navigasi Kuis BARU (Hapus tombol Check) -->
+                <div class="flex justify-between items-center mt-6 p-4 border-t" id="quiz-navigation">
+                    <button id="prev-btn" type="button" class="lms-secondary-button disabled:opacity-50" disabled onclick="prevQ()"><i class="fas fa-arrow-left mr-2"></i> Sebelumnya</button>
+                    
+                    <span id="q-counter" class="text-gray-600 font-medium">Soal 1 / 50</span>
+
+                    <button id="next-btn" type="button" class="lms-button" onclick="nextQ()" disabled><i class="fas fa-arrow-right mr-2"></i> Selanjutnya</button>
+                    <button id="submit-quiz-btn" type="submit" class="lms-button hidden" disabled><i class="fas fa-check-circle mr-2"></i> Hitung Nilai</button>
+                </div>
+            </form>
+
+            <div id="quiz-result" class="card mt-10 hidden">
+                <h3 class="text-2xl font-bold mb-4 text-center">Hasil Evaluasi</h3>
+                <div id="score-display" class="text-5xl font-extrabold text-center mb-4"></div>
+                <div id="feedback-message" class="text-center text-lg p-4 rounded-lg"></div>
+                <p class="text-center text-gray-600 mt-4">Anda menjawab <span id="correct-count" class="font-bold"></span> dari 50 soal dengan benar.</p>
+                <div class="flex justify-center mt-6">
+                    <button onclick="resetQuiz()" class="lms-secondary-button"><i class="fas fa-redo mr-2"></i> Coba Lagi</button>
+                    <!-- Tambahkan tombol Tampilkan Kunci Jawaban (opsional) jika diperlukan -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- 7. Kredit Dinamis -->
+        <footer class="mt-10 text-center text-sm text-gray-500">
+            <p>LMS Kajian Kitab ini merupakan kompilasi riset mendalam dari konten Kitab Nashoihud Diniyyah Wal Washoya Al-Imaniyyah.</p>
+        </footer>
+
+    </main>
+    
+    <!-- TEMPLATE BAB YANG HILANG -->
+    <div id="chapter-template" class="hidden">
+        <h2 class="section-title text-3xl font-extrabold text-gray-800 mb-6 border-b pb-2"></h2>
+        
+        <!-- Bagian 1: Quotes/Nasehat Utama -->
+        <h3 class="text-xl font-bold text-emerald-800 mb-4 mt-8"><i class="fas fa-quote-right mr-2"></i> Intisari Nasehat Imam Al-Haddad</h3>
+        <div class="quotes-list grid md:grid-cols-2 gap-4">
+            <!-- Quotes go here -->
+        </div>
+
+        <!-- Bagian 2: Dalil Syar'i (Quran, Hadits, Atsar) -->
+        <h3 class="text-xl font-bold text-emerald-800 mb-4 mt-8 border-t pt-4"><i class="fas fa-scroll mr-2"></i> Dalil dan Dasar Syar'i</h3>
+        <div class="dalil-section mb-6">
+            <h5><i class="fas fa-quran mr-2"></i> Al-Qur'anul Karim</h5>
+            <div class="quran-list space-y-3"></div>
+        </div>
+        <div class="dalil-section mb-6">
+            <h5><i class="fas fa-book-reader mr-2"></i> Al-Hadits An-Nabawi</h5>
+            <ul class="hadits-list list-disc ml-5 space-y-1"></ul>
+        </div>
+        <div class="dalil-section mb-6">
+            <h5><i class="fas fa-users mr-2"></i> Atsar dan Qaul Ulama Salaf</h5>
+            <div class="atsar-list space-y-3"></div> 
+        </div>
+
+        <!-- Bagian 3: Pengayaan Ilmiah -->
+        <h3 class="text-xl font-bold text-emerald-800 mb-4 mt-8 border-t pt-4"><i class="fas fa-lightbulb mr-2"></i> Pengayaan Kontemporer</h3>
+        <div class="pengayaan-box">
+            <p class="pengayaan-content text-gray-700 leading-relaxed"></p>
+        </div>
+    </div>
+
+    <script>
+        // Mapping untuk kunci jawaban
+        const correctAnswers = {
+            q1: 'b', q2: 'c', q3: 'a', q4: 'a', q5: 'b',
+            q6: 'b', q7: 'a', q8: 'd', q9: 'c', q10: 'a',
+            q11: 'd', q12: 'c', q13: 'a', q14: 'b', q15: 'd',
+            q16: 'b', q17: 'a', q18: 'd', q19: 'c', q20: 'b',
+            q21: 'a', q22: 'd', q23: 'c', q24: 'b', q25: 'a',
+            q26: 'd', q27: 'c', q28: 'b', q29: 'a', q30: 'd',
+            q31: 'c', q32: 'b', q33: 'a', q34: 'd', q35: 'c',
+            q36: 'b', q37: 'a', q38: 'd', q39: 'c', q40: 'b',
+            q41: 'a', q42: 'd', q43: 'c', q44: 'b', q45: 'a',
+            q46: 'd', q47: 'c', q48: 'b', q49: 'b', q50: 'd'
+        };
+
+        // Rationale/Hints untuk kuis (memperjelas)
+        const quizHints = {
+            q1: "Jawaban Benar (B). Kitab ini secara khusus adalah rujukan Akhlak/Tasawuf praktis, yang Imam Haddad sebut sebagai Ilmu Hal.",
+            q2: "Jawaban Benar (C). Al-Imam As-Saqqaf adalah salah satu guru beliau di Mekkah. Al-Habib Umar (A) adalah guru besarnya di Hadramaut.",
+            q3: "Jawaban Benar (A). Tiga dimensi takwa (ditaati, diingat, disyukuri) adalah penjelasan yang paling komprehensif dari ulama salaf.",
+            q4: "Jawaban Benar (A). Menggunakan takdir sebagai dalih maksiat adalah akidah fatalis Jabariyah dan merupakan dosa besar karena menunjukkan kelemahan akidah.",
+            q5: "Jawaban Benar (B). Ilmu tanpa amal tidak bermanfaat dan dapat menjadi bumerang, sehingga amal shalih adalah kunci mengambil manfaat dari ilmu.",
+            q6: "Jawaban Benar (B). Shalat diibaratkan sebagai kepala bagi jasad, tanpanya jasad (agama) tidak akan berdiri tegak.",
+            q7: "Jawaban Benar (A). Hadits shahih menyebutkan keutamaan 27 derajat untuk shalat berjamaah.",
+            q8: "Jawaban Benar (D). Khusyu' atau kehadiran hati adalah faktor utama yang menentukan kadar pahala shalat seorang hamba.",
+            q9: "Jawaban Benar (C). Nabi bersabda, 'Khairu dinikum al-wara' (Sebaik-baik agamamu adalah kehati-hatian/wara').",
+            q10: "Jawaban Benar (A). Ini adalah hadits yang diriwayatkan khusus tentang keutamaan beramal di Bulan Ramadhan.",
+            q11: "Jawaban Benar (D). Adab Haji mabrur yang utama adalah menjauhi segala bentuk perselisihan dan perdebatan (jidal). Jawaban (C) juga benar, tetapi (D) lebih spesifik pada adab interaksi.",
+            q12: "Jawaban Benar (C). Inti dari ibadah adalah khusyu' dan tadabbur, bukan hanya kuantitas atau kualitas bacaan secara lahiriah.",
+            q13: "Jawaban Benar (A). Mencegah kemungkaran dengan hati adalah tingkatan terlemah sebagai tanda iman.",
+            q14: "Jawaban Benar (B). Jihad melawan hawa nafsu adalah jihad yang terbesar (akbar), sebagaimana disebutkan setelah kembali dari medan perang.",
+            q15: "Jawaban Benar (D). Imam Haddad mengutip hadits yang menyebut urutan bahaya: hinaan, penyesalan, dan siksaan di hari kiamat.",
+            q16: "Jawaban Benar (B). Perkataan 'ah' (`uf`) adalah batas minimum yang dilarang Allah untuk diucapkan kepada orang tua.",
+            q17: "Jawaban Benar (A). Memberi maaf dan tidak menuntut hak dari anak adalah cara terbaik menolong mereka agar berbakti.",
+            q18: "Jawaban Benar (D). Ketiga perkara ini (Peminum Khamr, durhaka, dayyuts) diharamkan masuk surga, sebagaimana riwayat Hadits.",
+            q19: "Jawaban Benar (C). Memberi sedekah kepada kerabat yang membutuhkan memiliki dua pahala: sedekah itu sendiri dan menyambung silaturahmi.",
+            q20: "Jawaban Benar (B). Bahaya terbesar makanan haram adalah tertolaknya doa selama 40 hari.",
+            q21: "Jawaban Benar (A). Riya' adalah melakukan amal akhirat untuk tujuan duniawi (kedudukan di hati manusia).",
+            q22: "Jawaban Benar (D). Kesombongan meskipun sekecil atom dapat menghalangi seseorang dari surga.",
+            q23: "Jawaban Benar (C). Dengki menghabiskan pahala kebaikan, seperti api menghabiskan kayu bakar.",
+            q24: "Jawaban Benar (B). Cinta dunia menjadi sumber kesalahan karena ia melalaikan hati dari mengingat akhirat dan mendekatkan diri kepada Allah.",
+            q25: "Jawaban Benar (A). Rukun Taubat yang mencakup Taubat adalah penyesalan (hati), meninggalkan dosa (amal), dan bertekad tidak mengulanginya (niat).",
+            q26: "Jawaban Benar (D). Keseimbangan Khawf dan Raja' menjaga hamba dari berputus asa (Rajā) dan merasa aman (Khawf).",
+            q27: "Jawaban Benar (C). Sabar mencakup menahan diri dalam menjalankan ketaatan, menjauhi maksiat, dan saat ditimpa musibah.",
+            q28: "Jawaban Benar (B). Allah berjanji akan menambah nikmat (Lain syakartum la'azīdanna-kum).",
+            q29: "Jawaban Benar (A). Hakikat zuhud adalah fokus pada akhirat, dengan meninggalkan yang tidak bermanfaat bagi akhirat.",
+            q30: "Jawaban Benar (D). Tawakkal yang benar harus disertai Ikhtiar (usaha) yang maksimal.",
+            q31: "Jawaban Benar (C). Cinta karena Allah dan benci karena Allah adalah tali keimanan yang paling kuat.",
+            q32: "Jawaban Benar (B). Ridha adalah menerima segala ketetapan Allah, baik yang manis maupun yang pahit.",
+            q33: "Jawaban Benar (A). Tujuan penyusunan kitab ini adalah agar penulis dan pembaca mendapatkan keikhlasan dan jalan menuju surga.",
+            q34: "Jawaban Benar (D). Tafakkur yang paling penting adalah merenungkan kematian dan hari akhir.",
+            q35: "Jawaban Benar (C). Nasehat Nabi kepada Ibnu Umar adalah agar hidup di dunia seperti musafir yang tidak menetap.",
+            q36: "Jawaban Benar (B). Al-Firqah An-Najiyah (Ahlussunnah wal Jama'ah) adalah yang berada di atas jalan Nabi dan Sahabat.",
+            q37: "Jawaban Benar (A). Fardhu 'Ain yang wajib dicari gugur ketika ia mengetahui hukum-hukum dasar yang ia butuhkan, seperti hukum jual beli atau nikah.",
+            q38: "Jawaban Benar (D). Nabi melaknat tiga pihak dalam urusan suap: penyuap (rāsyī), penerima suap (murtasyī), dan perantara (rā'isy).",
+            q39: "Jawaban Benar (C). Dosa memakan harta wakaf secara zalim sangat besar, setara dengan memakan harta anak yatim.",
+            q40: "Jawaban Benar (B). Puasa (`wijā'`) adalah perisai terbaik bagi syahwat, sebagaimana dalam Hadits.",
+            q41: "Jawaban Benar (A). Sumpah palsu untuk melariskan dagangan adalah perbuatan yang dibenci dan dapat menghapus berkah.",
+            q42: "Jawaban Benar (D). Hadits menyebutkan pintu riba teringan adalah seperti seseorang berzina dengan ibunya, menunjukkan betapa keji dosa riba.",
+            q43: "Jawaban Benar (C). Ghibah adalah menyebut keburukan yang memang ada pada seseorang tanpa izin.",
+            q44: "Jawaban Benar (B). Mencela seorang mukmin adalah kefasikan (`fusūq`), sebagaimana sabda Nabi saw.",
+            q45: "Jawaban Benar (A). Hati (Al-Qalb) adalah pusat kebaikan dan keburukan pada jasad manusia.",
+            q46: "Jawaban Benar (D). Angan-angan yang panjang melalaikan dari amal akhirat dan menyebabkan penundaan taubat.",
+            q47: "Jawaban Benar (C). Firman Allah, mereka akan memohon dikembalikan untuk beramal saleh (QS. Al-Mukminun: 99-100).",
+            q48: "Jawaban Benar (B). Menahan zakat adalah dosa besar karena termasuk meninggalkan kewajiban rukun Islam yang dzahir.",
+            q49: "Jawaban Benar (B). Jual beli barang ribawi yang sama jenisnya (seperti emas dengan emas) harus memenuhi syarat *al-mithl bi al-mithl* (sama) dan *yadan bi yadin* (kontan).",
+            q50: "Jawaban Benar (D). Ahlussunnah wal Jama'ah mengambil posisi tengah antara Jabariyah (fatalis) dan Mu'tazilah (kehendak bebas mutlak)."
+        };
+
+        // Kumpulan konten ID yang akan dilacak progresnya
+        const trackableContents = [
+            'home', 'biografi', 'infografik',
+            'bab-mukadimah', 'bab-takwa', 'bab-ilmu', 'bab-shalat', 'bab-zakat', 
+            'bab-puasa', 'bab-haji', 'bab-quran', 'bab-amar', 'bab-hak', 
+            'bab-halal', 'bab-hati', 'bab-selamat', 'bab-aqidah', 'bab-penutup', 'quiz'
+        ];
+        // Jumlah total konten yang terhitung dalam progres
+        const totalContentCount = trackableContents.length;
+
+        // --- FUNGSI PROGRES (NEW) ---
+        function updateProgress(contentId) {
+            // Dapatkan riwayat yang sudah dibaca dari localStorage
+            let readHistory = JSON.parse(localStorage.getItem('readHistory') || '{}');
+            
+            // Tandai konten saat ini sebagai sudah dibaca
+            readHistory[contentId] = true;
+            localStorage.setItem('readHistory', JSON.stringify(readHistory));
+
+            // Hitung konten yang sudah dibaca
+            let readCount = 0;
+            trackableContents.forEach(id => {
+                if (readHistory[id]) {
+                    readCount++;
+                    // Update ikon ceklis di sidebar
+                    const linkElement = document.querySelector(`[data-content-id="${id}"] i.fa-check-circle`);
+                    if (linkElement) {
+                        linkElement.classList.remove('text-transparent');
+                        linkElement.classList.add('text-yellow-400');
+                    }
+                }
+            });
+
+            // Hitung persentase
+            const percentage = Math.round((readCount / totalContentCount) * 100);
+
+            // Update progress bar dan teks
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            if (progressBar && progressText) {
+                progressBar.style.width = `${percentage}%`;
+                progressText.textContent = `${percentage}%`;
+            }
+        }
+        
+        // --- FUNGSI NAVIGASI UMUM DAN CHAPTER ---
+        
+        function toggleSubmenu(id) {
+             const submenu = document.getElementById(id);
+             const arrow = document.getElementById('arrow-' + id);
+             if (submenu.classList.contains('open')) {
+                 submenu.classList.remove('open');
+                 arrow.classList.remove('rotate-180');
+             } else {
+                 submenu.classList.add('open');
+                 arrow.classList.add('rotate-180');
+             }
+        }
+
+        function loadContent(sectionId, element) {
+            // 1. Hide all main sections
+            document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+            
+            // 2. Clear old chapter content
+            const dynView = document.getElementById('dynamic-chapter-view');
+            dynView.innerHTML = ''; 
+
+            // 3. Handle Chapter Content Loading
+            if (sectionId.startsWith('bab-')) {
+                const chapterData = chapters[sectionId];
+                if (chapterData) {
+                    renderChapter(chapterData);
+                    dynView.classList.add('active'); // Show dynamic container
+                }
+            } else {
+                // 4. Show static section
+                const target = document.getElementById(sectionId);
+                if (target) target.classList.add('active');
+            }
+
+            // 5. Update active link in sidebar
+            document.querySelectorAll('.sidebar-link').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelectorAll('.submenu-link').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            if (element) {
+                // If element is a main link
+                if (element.classList.contains('sidebar-link')) {
+                    element.classList.add('active');
+                } else if (element.classList.contains('submenu-link')) {
+                    // If element is a submenu link, activate it and its parent sidebar-link
+                    element.classList.add('active');
+                    const parentLink = element.closest('div').previousElementSibling;
+                    if(parentLink && parentLink.classList.contains('sidebar-link')) {
+                        parentLink.classList.add('active');
+                    }
+                }
+            }
+            
+            // 6. Mobile menu close
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+            }
+
+            // 7. Initialize quiz state if section is quiz
+            if(sectionId === 'quiz') {
+                updateQuizDisplay();
+                document.getElementById('quiz-result').classList.add('hidden');
+            }
+            
+            // 8. UPDATE PROGRESS (NEW)
+            updateProgress(sectionId);
+        }
+
+        function renderChapter(data) {
+            // Menggunakan template dari div tersembunyi #chapter-template
+            const templateElement = document.getElementById('chapter-template');
+            if (!templateElement) {
+                console.error("Chapter template not found!");
+                return;
+            }
+            
+            // Clone the template content for modification
+            const tempDiv = templateElement.cloneNode(true);
+            
+            // Fill static content
+            const titleElement = tempDiv.querySelector('.section-title');
+            if (titleElement) titleElement.textContent = data.title;
+            
+            const pengayaanElement = tempDiv.querySelector('.pengayaan-content');
+            if (pengayaanElement) pengayaanElement.textContent = data.pengayaan;
+
+            // Fill Quotes
+            const quotesContainer = tempDiv.querySelector('.quotes-list');
+            quotesContainer.innerHTML = '';
+            data.quotes.forEach((q, index) => {
+                quotesContainer.innerHTML += `
+                    <div class="quote-box">
+                        <span class="quote-num">${index + 1}</span>
+                        <p class="arab">${q.ar}</p>
+                        <p class="text-sm text-gray-700 mt-2 italic">${q.id}</p>
+                    </div>`;
+            });
+
+            // Fill Dalil Quran (FIX: Menambahkan Terjemahan Indonesia)
+            const quranList = tempDiv.querySelector('.quran-list');
+            quranList.innerHTML = '';
+            data.dalil.quran.forEach(d => {
+                // Menggunakan d.id_text yang baru ditambahkan
+                quranList.innerHTML += `<div class="dalil-item">
+                    <p class="arab text-lg">${d.text}</p>
+                    <p class="text-base text-gray-800 italic mt-2">${d.id_text}</p>
+                    <p class="text-xs text-red-600 mt-1 font-bold">${d.ref}</p>
+                </div>`;
+            });
+
+            // Fill Hadits
+            const haditsList = tempDiv.querySelector('.hadits-list');
+            haditsList.innerHTML = '';
+            data.dalil.hadits.forEach(h => {
+                // Menambahkan Hadits dengan terjemahan (sudah dalam format string)
+                const [ar, id] = h.split(' (');
+                haditsList.innerHTML += `<li class="mb-2 text-gray-700 border-b pb-2 border-gray-100">
+                    <p class="arab text-base font-normal mb-1">${ar.trim()}</p>
+                    <p class="text-sm italic">${id.replace(/\)$/, '').trim()}</p>
+                </li>`;
+            });
+
+            // Fill Atsar (MEMPERBAIKI UNTUK MENAMPILKAN ARAB DAN TERJEMAHAN)
+            const atsarList = tempDiv.querySelector('.atsar-list');
+            atsarList.innerHTML = '';
+            data.dalil.atsar.forEach(a => {
+                 atsarList.innerHTML += `<div class="atsar-item">
+                    <p class="arab text-lg">${a.ar}</p>
+                    <p class="text-base text-gray-800 italic mt-2">${a.id_text}</p>
+                </div>`;
+            });
+
+            // Update the dynamic view container
+            const view = document.getElementById('dynamic-chapter-view');
+            view.innerHTML = tempDiv.innerHTML;
+        }
+
+        // --- LOGIKA KUIS BARU (Disempurnakan) ---
+        let currentQuestionIndex = 1;
+        const totalQuestions = 50;
+
+        function updateQuizDisplay() {
+            // Hide semua slides
+            document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+            document.getElementById('quiz').classList.add('active');
+            
+            document.querySelectorAll('.question-slide').forEach(slide => {
+                slide.classList.add('hidden');
+                slide.classList.remove('active');
+            });
+
+            // Show current slide
+            const currentSlide = document.querySelector(`.question-slide[data-q-index="${currentQuestionIndex}"]`);
+            
+            if (currentSlide) {
+                currentSlide.classList.remove('hidden');
+                currentSlide.classList.add('active');
+            }
+            
+            // Cek apakah ini soal terakhir
+            const isLastQuestion = currentQuestionIndex === totalQuestions;
+
+            // Update counter
+            document.getElementById('q-counter').textContent = `Soal ${currentQuestionIndex} / ${totalQuestions}`;
+
+            // Update buttons
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const submitBtn = document.getElementById('submit-quiz-btn');
+
+            prevBtn.disabled = currentQuestionIndex === 1;
+            
+            // Logika tombol Next dan Submit
+            if (isLastQuestion) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+            
+            // Atur status disabled pada tombol Next/Submit
+            checkIfAnswered();
+        }
+
+        /**
+         * Memastikan tombol 'Selanjutnya' atau 'Hitung Nilai' hanya aktif 
+         * jika pengguna sudah memilih jawaban (dan feedback sudah diberikan).
+         */
+        function checkIfAnswered() {
+             const currentSlide = document.querySelector(`.question-slide[data-q-index="${currentQuestionIndex}"]`);
+             const nextBtn = document.getElementById('next-btn');
+             const submitBtn = document.getElementById('submit-quiz-btn');
+             
+             if (!currentSlide) return;
+
+             const isAnswered = currentSlide.getAttribute('data-answered') === 'true';
+             
+             if (currentQuestionIndex === totalQuestions) {
+                submitBtn.disabled = !isAnswered;
+             } else {
+                nextBtn.disabled = !isAnswered;
+             }
+        }
+        
+        /**
+         * FUNGSI BARU: MEMBERIKAN FEEDBACK SAAT OPSI RADIO DIKLIK
+         */
+        function giveFeedback(inputElement) {
+            const currentSlide = inputElement.closest('.quiz-question-container');
+            // Cek apakah sudah dijawab sebelumnya
+            if (currentSlide.getAttribute('data-answered') === 'true') {
+                 // Abaikan jika sudah dijawab
+                 return;
+            }
+            
+            const qName = 'q' + currentQuestionIndex;
+            const selectedValue = inputElement.value;
+            const hintElement = currentSlide.querySelector('.dynamic-hint');
+            const correctValue = correctAnswers[qName];
+            const fullHint = quizHints[qName];
+            
+            // Reset visual dan disable semua opsi di slide saat ini
+            currentSlide.querySelectorAll('.option-label').forEach(label => {
+                label.classList.remove('correct', 'incorrect', 'border-2', 'border-green-600', 'shadow-md');
+                label.classList.add('pointer-events-none'); // Disable klik setelah dijawab
+            });
+            currentSlide.querySelectorAll('input[type="radio"]').forEach(input => input.disabled = true);
+
+
+            const selectedLabel = inputElement.closest('.option-label');
+            
+            // Reset kelas hint
+            hintElement.classList.remove('hidden', 'regular-hint', 'correct-hint', 'incorrect-hint');
+
+            // Logika Verifikasi
+            if (selectedValue === correctValue) {
+                // JAWABAN BENAR
+                hintElement.classList.add('correct-hint');
+                hintElement.innerHTML = `<i class="fas fa-check-circle mr-2"></i> **Jawaban Anda BENAR.** ${fullHint}`;
+                selectedLabel.classList.add('correct');
+            } else {
+                // JAWABAN SALAH
+                hintElement.classList.add('incorrect-hint');
+                hintElement.innerHTML = `<i class="fas fa-times-circle mr-2"></i> **Jawaban Anda SALAH.** ${fullHint} <br>Jawaban yang benar adalah opsi **(${correctValue.toUpperCase()})**.`;
+                selectedLabel.classList.add('incorrect');
+
+                // Tandai jawaban yang benar dengan highlight hijau
+                const correctOption = document.querySelector(`input[name="${qName}"][value="${correctValue}"]`).closest('.option-label');
+                if (correctOption) {
+                    correctOption.classList.add('correct', 'border-2', 'border-green-600', 'shadow-md');
+                }
+            }
+            
+            // Tandai soal ini sudah dijawab
+            currentSlide.setAttribute('data-answered', 'true');
+            
+            // Aktifkan tombol Next/Submit
+            checkIfAnswered();
+            
+            // Scroll ke hint
+            hintElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        /**
+         * FUNGSI UNTUK PINDAH KE SOAL SELANJUTNYA
+         */
+        function nextQ() {
+            const currentSlide = document.querySelector(`.question-slide[data-q-index="${currentQuestionIndex}"]`);
+            if (currentSlide.getAttribute('data-answered') !== 'true' && currentQuestionIndex < totalQuestions) {
+                // Non-blocking alert for better UX
+                if(!document.querySelector('#alert-box')) {
+                    const alertBox = document.createElement('div');
+                    alertBox.id = 'alert-box';
+                    alertBox.className = 'fixed bottom-4 right-4 bg-red-600 text-white p-3 rounded-lg shadow-xl z-50';
+                    alertBox.textContent = 'Jawab soal ini dulu sebelum lanjut!';
+                    document.body.appendChild(alertBox);
+                    setTimeout(() => alertBox.remove(), 2000);
+                }
+                return;
+            }
+
+            if (currentQuestionIndex < totalQuestions) {
+                currentQuestionIndex++;
+                updateQuizDisplay();
+            }
+        }
+
+        /**
+         * FUNGSI UNTUK PINDAH KE SOAL SEBELUMNYA
+         */
+        function prevQ() {
+            if (currentQuestionIndex > 1) {
+                currentQuestionIndex--;
+                updateQuizDisplay();
+            }
+        }
+
+        function resetQuiz() {
+            document.getElementById('quiz-form').reset();
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz').classList.add('active'); // Ensure quiz section is visible
+            currentQuestionIndex = 1;
+            
+            // Reset status answered, disabled, dan visual
+            document.querySelectorAll('.question-slide').forEach(slide => {
+                slide.removeAttribute('data-answered');
+                slide.querySelector('.dynamic-hint').classList.add('hidden');
+                slide.querySelectorAll('.option-label').forEach(label => {
+                    label.classList.remove('correct', 'incorrect', 'border-2', 'border-green-600', 'shadow-md', 'pointer-events-none');
+                });
+                slide.querySelectorAll('input[type="radio"]').forEach(input => input.disabled = false);
+            });
+            
+            updateQuizDisplay();
+        }
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Memuat riwayat progres saat DOMContentLoaded
+            updateProgress(); 
+            
+            // Inisialisasi konten
+            const homeLink = document.querySelector('[data-id="home"]').closest('.sidebar-link');
+            if (homeLink) {
+                loadContent('home', homeLink);
+            }
+            
+            // Tambahkan event listener untuk setiap input radio di quiz
+            document.querySelectorAll('#quiz-slides-container input[type="radio"]').forEach(input => {
+                input.addEventListener('change', function() {
+                    // Hanya panggil giveFeedback jika ini adalah soal yang sedang aktif
+                    const questionIndex = this.name.replace('q', '');
+                    if (parseInt(questionIndex) === currentQuestionIndex) {
+                        giveFeedback(this);
+                    }
+                });
+            });
+            
+            updateQuizDisplay(); // Ensure quiz display is initialized correctly
+            
+            // Mobile Menu Toggle
+            document.getElementById('menu-btn').addEventListener('click', () => {
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar.classList.contains('-translate-x-full')) {
+                    sidebar.classList.remove('-translate-x-full');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                }
+            });
+
+            // Quiz Form Submit
+            document.getElementById('quiz-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Pastikan soal terakhir sudah dijawab
+                const lastSlide = document.querySelector(`.question-slide[data-q-index="${totalQuestions}"]`);
+                if (lastSlide.getAttribute('data-answered') !== 'true') {
+                    // Jika belum dijawab, aktifkan feedback manual (jika ada pilihan)
+                    const selected = lastSlide.querySelector('input[type="radio"]:checked');
+                    if (selected) {
+                        giveFeedback(selected);
+                    } else {
+                        // Jika belum ada pilihan, tampilkan notifikasi
+                        if(!document.querySelector('#alert-box')) {
+                            const alertBox = document.createElement('div');
+                            alertBox.id = 'alert-box';
+                            alertBox.className = 'fixed bottom-4 right-4 bg-red-600 text-white p-3 rounded-lg shadow-xl z-50';
+                            alertBox.textContent = 'Jawab soal terakhir terlebih dahulu!';
+                            document.body.appendChild(alertBox);
+                            setTimeout(() => alertBox.remove(), 2000);
+                        }
+                        return;
+                    }
+                }
+
+                let score = 0;
+                let correctCount = 0;
+                let incorrectQNames = []; // Array untuk menyimpan nama soal yang salah
+                
+                // Final scoring loop
+                for (let i = 1; i <= totalQuestions; i++) {
+                    const qName = 'q' + i;
+                    const selected = document.querySelector(`input[name="${qName}"]:checked`);
+                    
+                    if (selected && selected.value === correctAnswers[qName]) {
+                        score += 2; 
+                        correctCount++;
+                    } else if (selected) {
+                        // Jika dijawab tapi salah
+                        incorrectQNames.push(qName);
+                    }
+                }
+                
+                // Set results
+                document.getElementById('score-display').textContent = `${score}/100`;
+                document.getElementById('correct-count').textContent = correctCount;
+                const feedbackElement = document.getElementById('feedback-message');
+                
+                let feedbackText = '';
+                
+                if (score >= 80) {
+                    feedbackText = `Selamat! Pemahaman Anda terhadap isi kitab **SANGAT BAIK**. Lanjutkan Istiqamah dalam Amal!`;
+                    feedbackElement.className = 'text-center text-lg p-4 rounded-lg bg-green-100 text-green-800';
+                    document.getElementById('score-display').className = 'text-5xl font-extrabold text-center mb-4 text-green-600';
+                } else {
+                    // Logika untuk menampilkan bab yang salah
+                    const chaptersMap = {
+                        'q1': 'Mukadimah', 'q2': 'Biografi Penulis', 'q3': 'Takwa', 'q4': 'Akidah Aswaja', 'q5': 'Ilmu & Kewajibannya',
+                        'q6': 'Shalat & Keutamaannya', 'q7': 'Shalat & Keutamaannya', 'q8': 'Shalat & Keutamaannya', 'q9': 'Makanan Halal & Wara\'', 'q10': 'Puasa',
+                        'q11': 'Haji', 'q12': 'Al-Qur\'an & Dzikir', 'q13': 'Amar Ma\'ruf & Jihad', 'q14': 'Amar Ma\'ruf & Jihad', 'q15': 'Hak-Hak & Kekuasaan',
+                        'q16': 'Hak-Hak & Kekuasaan', 'q17': 'Hak-Hak & Kekuasaan', 'q18': 'Hak-Hak & Kekuasaan', 'q19': 'Zakat & Sedekah', 'q20': 'Makanan Halal & Wara\'',
+                        'q21': 'Penyakit Hati', 'q22': 'Penyakit Hati', 'q23': 'Penyakit Hati', 'q24': 'Penyakit Hati', 'q25': 'Penutup',
+                        'q26': 'Perkara Keselamatan', 'q27': 'Perkara Keselamatan', 'q28': 'Perkara Keselamatan', 'q29': 'Perkara Keselamatan', 'q30': 'Perkara Keselamatan',
+                        'q31': 'Hak-Hak & Kekuasaan', 'q32': 'Perkara Keselamatan', 'q33': 'Mukadimah', 'q34': 'Perkara Keselamatan', 'q35': 'Perkara Keselamatan',
+                        'q36': 'Akidah Aswaja', 'q37': 'Ilmu & Kewajibannya', 'q38': 'Hak-Hak & Kekuasaan', 'q39': 'Hak-Hak & Kekuasaan', 'q40': 'Puasa',
+                        'q41': 'Makanan Halal & Wara\'', 'q42': 'Makanan Halal & Wara\'', 'q43': 'Penyakit Hati', 'q44': 'Penyakit Hati', 'q45': 'Penyakit Hati',
+                        'q46': 'Perkara Keselamatan', 'q47': 'Penutup', 'q48': 'Zakat & Sedekah', 'q49': 'Makanan Halal & Wara\'', 'q50': 'Akidah Aswaja',
+                    };
+                    
+                    const incorrectTopics = new Set();
+                    incorrectQNames.forEach(qName => {
+                        const topic = chaptersMap[qName];
+                        if (topic) {
+                            incorrectTopics.add(topic);
+                        }
+                    });
+
+                    const topicList = Array.from(incorrectTopics).join(', ');
+                    
+                    feedbackText = `Mohon maaf, Pemahaman Anda belum utuh. **Nilai di bawah 80** menunjukkan perlu adanya pengulangan dan pendalaman materi kitab ini. Mohon ulangi kajian pada bab-bab berikut: <strong>${topicList}</strong>.`;
+                    
+                    feedbackElement.className = 'text-center text-lg p-4 rounded-lg bg-red-100 text-red-800';
+                    document.getElementById('score-display').className = 'text-5xl font-extrabold text-center mb-4 text-red-600';
+                }
+
+                feedbackElement.innerHTML = feedbackText;
+                
+                // Tambahan: Sembunyikan bagian kuis dan tampilkan bagian hasil
+                document.getElementById('quiz').classList.remove('active');
+                document.getElementById('quiz-result').classList.remove('hidden');
+                
+                // Tandai Quiz sebagai selesai dalam progres
+                updateProgress('quiz');
+                
+                // Scroll to result
+                 document.getElementById('quiz-result').scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+        
+        // --- DATA BAB KITAB (Diperbarui dengan teks Arab untuk Atsar) ---
+        const chapters = {
+            'bab-mukadimah': {
+                title: "01. Mukadimah",
+                quotes: [
+                    { ar: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، الَّذِي جَعَلَ الدَّعْوَةَ إِلَى الْهُدَى، وَالدَّلَالَةَ عَلَى الْخَيْرِ، وَالنَّصِيحَةَ لِلْمُسْلِمِينَ، مِنْ أَفْضَلِ الْقُرُبَاتِ", id: "Segala puji bagi Allah, yang menjadikan dakwah kepada petunjuk, menunjukkan kebaikan, dan nasihat bagi muslimin sebagai ibadah yang paling utama." },
+                    { ar: "أَمَّا بَعْدُ فَقَدْ قَالَ رَسُولُ اللَّهِ ﷺ: إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ", id: "Amma ba'du, Rasulullah SAW bersabda: Sesungguhnya amal itu tergantung niatnya." },
+                    { ar: "وَهَذَا كِتَابٌ أَلَّفْنَاهُ وَجَمَعْنَا فِيهِ نُبَذًا مِنَ النَّصَائِحِ الدِّينِيَّةِ", id: "Ini adalah kitab yang kami susun, kami kumpulkan di dalamnya intisari nasihat-nasihat agama." },
+                    { ar: "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ", id: "Sesungguhnya setiap amal perbuatan tergantung pada niatnya." },
+                    { ar: "الدِّينُ النَّصِيحَةُ", id: "Agama adalah nasihat." }
+                ],
+                dalil: {
+                    quran: [
+                        { text: "وَمَنْ أَحْسَنُ قَوْلًا مِّمَّن دَعَا إِلَى اللَّهِ وَعَمِلَ صَالِحًا", id_text: "Siapakah yang lebih baik perkataannya daripada orang yang menyeru kepada Allah, mengerjakan amal yang saleh...", ref: "QS. Fussilat: 33" },
+                        { text: "وَلْتَكُن مِّنكُمْ أُمَّةٌ يَدْعُونَ إِلَى الْخَيْرِ", id_text: "Dan hendaklah ada di antara kamu segolongan umat yang menyeru kepada kebajikan...", ref: "QS. Ali Imran: 104" },
+                        { text: "ادْعُ إِلَىٰ سَبِيلِ رَبِّكَ بِالْحِكْمَةِ وَالْمَوْعِظَةِ الْحَسَنَةِ", id_text: "Serulah (manusia) kepada jalan Tuhanmu dengan hikmah dan pelajaran yang baik...", ref: "QS. An-Nahl: 125" },
+                        { text: "وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ", id_text: "Dan nasehat menasehati supaya mentaati kebenaran dan nasehat menasehati supaya menetapi kesabaran.", ref: "QS. Al-Asr: 3" },
+                        { text: "فَذَكِّرْ إِنَّمَا أَنتَ مُذَكِّرٌ", id_text: "Maka berilah peringatan, karena sesungguhnya kamu hanyalah orang yang memberi peringatan.", ref: "QS. Al-Ghashiyah: 21" }
+                    ],
+                    hadits: [
+                        "الدِّينُ النَّصِيحَةُ (Agama adalah nasihat)",
+                        "مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ (Barangsiapa menunjukkan kebaikan, ia mendapat pahala seperti pelakunya)",
+                        "بَلِّغُوا عَنِّي وَلَوْ آيَةً (Sampaikanlah dariku walau satu ayat)"
+                    ],
+                    atsar: [
+                        { ar: "خَيْرُ النَّاسِ أَنْفَعُهُمْ لِلنَّاسِ", id_text: "Imam Ali RA: Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lain." },
+                        { ar: "نَاصِحُوا النَّاسَ بِأَعْمَالِكُمْ قَبْلَ أَلْسِنَتِكُمْ", id_text: "Hasan Al-Basri: Nasihatilah manusia dengan amalmu sebelum lisanmu." }
+                    ]
+                },
+                pengayaan: "Mukadimah ini menekankan pentingnya niat (intention) dalam setiap karya. Dalam psikologi modern, ini sejalan dengan konsep 'Goal Setting Theory', di mana niat yang jelas dan transenden (Lillah) memberikan motivasi intrinsik yang kuat dan keberlanjutan (istiqamah) dalam beramal."
+            },
+            'bab-takwa': {
+                title: "02. Takwa",
+                quotes: [
+                    { ar: "التَّقْوَى وَصِيَّةُ اللَّهِ لِلْأَوَّلِينَ وَالْآخِرِينَ", id: "Takwa adalah wasiat Allah bagi orang-orang terdahulu dan yang kemudian." },
+                    { ar: "فَمَا مِنْ خَيْرٍ عَاجِلٍ وَلَا آجِلٍ، ظَاهِرٍ وَلَا بَاطِنٍ إِلَّا وَالتَّقْوَى سَبِيلٌ مُوَصِّلٌ إِلَيْهِ", id: "Tiada kebaikan dunia maupun akhirat, lahir maupun batin, kecuali takwa adalah jalan yang menyampaikannya." },
+                    { ar: "التَّقْوَى عِبَارَةٌ عَنِ امْتِثَالِ أَوَامِرِ اللَّهِ تَعَالَى وَاجْتِنَابِ نَوَاهِيهِ", id: "Takwa adalah istilah untuk melaksanakan perintah Allah dan menjauhi larangan-Nya." }
+                ],
+                dalil: {
+                    quran: [
+                        { text: "يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ حَقَّ تُقَاتِهِ", id_text: "Hai orang-orang yang beriman, bertakwalah kepada Allah sebenar-benar takwa kepada-Nya...", ref: "QS. Ali Imran: 102" },
+                        { text: "وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا", id_text: "Barangsiapa bertakwa kepada Allah niscaya Dia akan mengadakan baginya jalan keluar.", ref: "QS. At-Talaq: 2" },
+                        { text: "إِنَّ أَكْرَمَكُمْ عِندَ اللَّهِ أَتْقَاكُمْ", id_text: "Sesungguhnya orang yang paling mulia di antara kamu di sisi Allah ialah orang yang paling bertakwa di antara kamu.", ref: "QS. Al-Hujurat: 13" }
+                    ],
+                    hadits: [
+                        "اتَّقِ اللَّهَ حَيْثُمَا كُنْتَ (Bertakwalah kepada Allah dimanapun engkau berada)",
+                        "أَكْثَرُ مَا يُدْخِلُ النَّاسَ الْجَنَّةَ تَقْوَى اللَّهِ وَحُسْنُ الْخُلُقِ (Yang paling banyak memasukkan ke surga adalah takwa dan akhlak mulia)"
+                    ],
+                    atsar: [
+                        { ar: "التَّقْوَى أَنْ تَعْمَلَ بِطَاعَةِ اللَّهِ عَلَى نُورٍ مِنَ اللَّهِ تَرْجُو ثَوَابَ اللَّهِ", id_text: "Thalq bin Habib: Takwa adalah beramal dengan ketaatan kepada Allah di atas cahaya dari Allah, mengharap pahala Allah." },
+                        { ar: "التَّقْوَى هِيَ الْخَوْفُ مِنَ الْجَلِيلِ، وَالْعَمَلُ بِالتَّنْزِيلِ، وَالرِّضَا بِالْقَلِيلِ، وَالِاسْتِعْدَادُ لِيَوْمِ الرَّحِيلِ", id_text: "Ali bin Abi Thalib: Takwa adalah takut kepada Al-Jalil (Allah Yang Maha Agung), beramal dengan At-Tanzil (Al-Quran), ridha dengan sedikit, dan bersiap untuk hari perpindahan (mati)." }
+                    ]
+                },
+                pengayaan: "Konsep Takwa dalam kitab ini sangat komprehensif. Secara ilmiah, Takwa membangun 'Self-Regulation' (regulasi diri) yang kuat. Kesadaran akan pengawasan Tuhan (Muraqabah) mengaktifkan korteks prefrontal otak yang mengatur kontrol impuls, mencegah perilaku destruktif, dan meningkatkan kesehatan mental melalui ketenangan batin."
+            },
+            'bab-ilmu': {
+                title: "03. Ilmu & Kewajibannya",
+                quotes: [
+                    { ar: "طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ", id: "Menuntut ilmu adalah kewajiban bagi setiap muslim." },
+                    { ar: "لَا عُذْرَ لِأَحَدٍ مِنَ الْمُسْلِمِينَ فِي تَرْكِهِ أَبَدًا", id: "Tidak ada alasan bagi seorang muslim pun untuk meninggalkannya selamanya." },
+                    { ar: "أَشَدُّ النَّاسِ عَذَابًا عَالِمٌ لَمْ يَنْفَعْهُ اللَّهُ بِعِلْمِهِ", id: "Manusia yang paling pedih siksanya adalah orang berilmu yang tidak diberi manfaat oleh Allah atas ilmunya (tidak diamalkan)." }
+                ],
+                dalil: {
+                    quran: [
+                        { text: "يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ", id_text: "Allah akan meninggikan orang-orang yang beriman di antaramu dan orang-orang yang diberi ilmu pengetahuan beberapa derajat.", ref: "QS. Al-Mujadalah: 11" },
+                        { text: "قُلْ هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ", id_text: "Katakanlah: 'Adakah sama orang-orang yang mengetahui dengan orang-orang yang tidak mengetahui?'", ref: "QS. Az-Zumar: 9" },
+                        { text: "إِنَّمَا يَخْشَى اللَّهَ مِنْ عِبَادِهِ الْعُلَمَاءُ", id_text: "Sesungguhnya yang takut kepada Allah di antara hamba-hamba-Nya, hanyalah ulama.", ref: "QS. Fatir: 28" }
+                    ],
+                    hadits: [
+                        "مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ (Barangsiapa menempuh jalan mencari ilmu, Allah mudahkan jalannya ke surga)",
+                        "الْعُلَمَاءُ وَرَثَةُ الْأَنْبِيَاءِ (Ulama adalah pewaris para Nabi)"
+                    ],
+                    atsar: [
+                        { ar: "مَنْ لَمْ يَذُقْ مُرَّ التَّعَلُّمِ سَاعَةً، تَجَرَّعَ ذُلَّ الْجَهْلِ طُولَ حَيَاتِهِ", id_text: "Imam Syafi'i: Siapa yang tidak mencicipi pahitnya belajar sesaat, ia akan meneguk hinanya kebodohan sepanjang masa." },
+                        { ar: "تَعَلَّمُوا الْعِلْمَ، فَإِنَّ تَعَلُّمَهُ لِلَّهِ خَشْيَةٌ", id_text: "Muadz bin Jabal: Pelajarilah ilmu, karena mempelajarinya karena Allah adalah khasyah (rasa takut)." }
+                    ]
+                },
+                pengayaan: "Imam Haddad membagi ilmu menjadi Fardhu Ain (wajib individu) dan Fardhu Kifayah (kolektif). Ini sangat relevan dengan konsep 'Prioritization of Knowledge' dalam manajemen pendidikan modern. Menekankan bahwa ilmu harus transformatif (mengubah perilaku/amal), bukan hanya kognitif (hafalan)."
+            },
+             'bab-shalat': {
+                title: "04. Shalat & Keutamaannya",
+                quotes: [
+                    { ar: "الصَّلَاةُ عِمَادُ الدِّينِ", id: "Shalat adalah tiang agama." },
+                    { ar: "أَجَلُّ مَبَانِي الْإِسْلَامِ بَعْدَ الشَّهَادَتَيْنِ", id: "Bangunan Islam yang paling agung setelah dua kalimat syahadat." },
+                    { ar: "الْخُشُوعُ رُوحُ الصَّلَاةِ", id: "Khusyu' adalah ruh (jiwa) dari shalat." },
+                     { ar: "أَوَّلُ مَا يُحَاسَبُ بِهِ الْعَبْدُ الصَّلَاةُ", id: "Yang pertama dihisab dari seorang hamba adalah shalat." }
+                ],
+                dalil: {
+                    quran: [
+                        { text: "إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا", id_text: "Sesungguhnya salat itu adalah kewajiban yang ditentukan waktunya atas orang-orang yang beriman.", ref: "QS. An-Nisa: 103" },
+                        { text: "قَدْ أَفْلَحَ الْمُؤْمِنُونَ الَّذِينَ هُمْ فِي صَلَاتِهِمْ خَاشِعُونَ", id_text: "Sesungguhnya beruntunglah orang-orang yang beriman, (yaitu) orang-orang yang khusyu' dalam salatnya.", ref: "QS. Al-Mu'minun: 1-2" },
+                        { text: "فَوَيْلٌ لِّلْمُصَلِّينَ الَّذِينَ هُمْ عَن صَلَاتِهِمْ سَاهُونَ", id_text: "Maka kecelakaanlah bagi orang-orang yang salat, (yaitu) orang-orang yang lalai dari salatnya.", ref: "QS. Al-Ma'un: 4-5" }
+                    ],
+                    hadits: [
+                        "صَلَاةُ الْجَمَاعَةِ تَفْضُلُ صَلَاةَ الْفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً (Shalat berjamaah lebih utama 27 derajat dari shalat sendirian)",
+                        "جُعِلَتْ قُرَّةُ عَيْنِي فِي الصَّلَاةِ (Dijadikan penyejuk mataku di dalam shalat)"
+                    ],
+                    atsar: [
+                        { ar: "لَا إِسْلَامَ لِمَنْ لَا صَلَاةَ لَهُ", id_text: "Umar bin Khattab: Tidak ada Islam bagi orang yang tidak shalat." },
+                        { ar: "اَلصَّلَاةُ بِدُونِ خُشُوعٍ كَالْجَسَدِ بِلَا رُوحٍ", id_text: "Imam Al-Ghazali: Shalat tanpa khusyu' bagaikan jasad tanpa ruh." }
+                    ]
+                },
+                pengayaan: "Shalat melatih disiplin waktu (Time Management) dan mindfulness (Khusyu'). Gerakan shalat terbukti secara medis menjaga fleksibilitas. Secara psikologis, shalat adalah momen 're-centering' diri kepada Pencipta, mengurangi kecemasan eksistensial."
+            },
+            'bab-zakat': {
+                title: "05. Zakat & Sedekah",
+                quotes: [
+                    { ar: "الزَّكَاةُ قَنْطَرَةُ الْإِسْلَامِ", id: "Zakat adalah jembatan Islam." },
+                    { ar: "حَصِّنُوا أَمْوَالَكُمْ بِالزَّكَاةِ", id: "Bentengilah harta kalian dengan zakat." },
+                    { ar: "الصَّدَقَةُ تُطْفِئُ الْخَطِيئَةَ كَمَا يُطْفِئُ الْبَاءُ النَّارَ", id: "Sedekah memadamkan kesalahan sebagaimana air memadamkan api." }
+                ],
+                dalil: {
+                    quran: [
+                        { text: "وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ", id_text: "Dan dirikanlah salat, tunaikanlah zakat...", ref: "QS. Al-Baqarah: 43" },
+                        { text: "خُذْ مِنْ أَمْوَالِهِمْ صَدَقَةً تُطَهِّرُهُمْ وَتُزَكِّيهِم بِهَا", id_text: "Ambillah zakat dari sebagian harta mereka, dengan zakat itu kamu membersihkan dan mensucikan mereka...", ref: "QS. At-Taubah: 103" },
+                        { text: "يَمْحَقُ اللَّهُ الرِّبَا وَيُرْبِي الصَّدَقَاتِ", id_text: "Allah memusnahkan riba dan menyuburkan sedekah.", ref: "QS. Al-Baqarah: 276" }
+                    ],
+                    hadits: [
+                        "مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ (Sedekah tidak mengurangi harta)",
+                        "الصَّدَقَةُ عَلَى الْمِسْكِينِ صَدَقَةٌ، وَعَلَى ذِي الرَّحِمِ اثْنَتَانِ صَدَقَةٌ وَصِلَةٌ (Sedekah kepada orang miskin adalah sedekah, dan kepada kerabat adalah dua: sedekah dan silaturahmi)"
+                    ],
+                    atsar: [
+                        { ar: "اَلزَّكَاةُ أَوْسَاخُ أَمْوَالِكُمْ، فَطَهِّرُوا أَمْوَالَكُمْ مِنْهَا", id_text: "Ulama Salaf: Zakat adalah kotoran harta kalian, maka bersihkanlah harta kalian darinya." },
+                        { ar: "مَنْ تَصَدَّقَ بِمَالٍ حَرَامٍ فَهُوَ كَمَنْ غَسَلَ ثَوْبًا بِالْبَوْلِ", id_text: "Sufyan Ats-Tsauri: Siapa yang bersedekah dengan harta haram, ia seperti orang yang mencuci baju dengan air kencing (tidak diterima)." }
+                    ]
+                },
+                pengayaan: "Zakat adalah instrumen jaminan sosial Islam yang berfungsi mendistribusikan kekayaan (Wealth Redistribution), mengurangi kesenjangan sosial, dan meningkatkan daya beli masyarakat miskin. Ini adalah bentuk ibadah sosial yang wajib."
+            },
+            'bab-puasa': {
+                title: "06. Puasa",
+                quotes: [
+                    { ar: "الصَّوْمُ جُنَّةٌ", id: "Puasa adalah perisai." },
+                    { ar: "لِلصَّائِمِ فَرْحَتَانِ", id: "Bagi orang berpuasa ada dua kebahagiaan (saat berbuka dan saat bertemu Tuhannya)." },
+                    { ar: "حِفْظُ الْجَوَارِحِ عَنِ الْمَعَاصِي هُوَ رُوحُ الصِّيَامِ", id: "Menjaga anggota tubuh dari maksiat adalah ruh (inti) puasa." }
+                ],
+                dalil: {
+                    quran: [
+                        { text: "يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ... لَعَلَّكُمْ تَتَّقُونَ", id_text: "Hai orang-orang yang beriman, diwajibkan atas kamu berpuasa... agar kamu bertakwa.", ref: "QS. Al-Baqarah: 183" },
+                        { text: "شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ", id_text: "Bulan Ramadan, bulan yang di dalamnya diturunkan (permulaan) Al-Qur'an.", ref: "QS. Al-Baqarah: 185" },
+                        { text: "لَيْلَةُ الْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ", id_text: "Malam kemuliaan itu lebih baik dari seribu bulan.", ref: "QS. Al-Qadr: 3" }
+                    ],
+                    hadits: [
+                        "كُلُّ عَمَلِ ابْنِ آدَمَ لَهُ إِلَّا الصَّوْمَ فَإِنَّهُ لِي وَأَنَا أَجْزِي بِهِ (Setiap amal manusia untuknya kecuali puasa, itu untuk-Ku dan Aku yang membalasnya)",
+                        "تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً (Makan sahurlah, karena di dalamnya ada berkah)"
+                    ],
+                    atsar: [
+                        { ar: "إِذَا صُمْتَ فَلْيَصُمْ سَمْعُكَ وَبَصَرُكَ وَلِسَانُكَ مِنَ الْكَذِبِ", id_text: "Jabir bin Abdillah: Jika kamu puasa, hendaknya puasa juga pendengaranmu, penglihatanmu, dan lisanmu dari dusta." },
+                        { ar: "صَوْمُ الْخُصُوصِ صَوْمُ الْقَلْبِ عَنِ الشَّهَوَاتِ", id_text: "Ulama: Puasa khusus adalah puasanya hati dari keinginan rendah." }
+                    ]
+                },
+                pengayaan: "Puasa melatih 'Delayed Gratification' (menunda kepuasan), kunci disiplin diri. Secara kesehatan, puasa memicu proses Autofagi (pembersihan sel rusak) dan meningkatkan sensitivitas insulin."
+            },
+            'bab-haji': { 
+                title: "07. Haji", 
+                quotes: [
+                    { ar: "الْحَجُّ الْمَبْرُورُ لَيْسَ لَهُ جَزَاءٌ إِلَّا الْجَنَّةُ", id: "Haji Mabrur tidak ada balasan baginya kecuali surga." },
+                    { ar: "مَنْ حَجَّ فَلَمْ يَرْفُثْ وَلَمْ يَفْسُقْ رَجَعَ كَيَوْمِ وَلَدَتْهُ أُمُّهُ", id: "Barangsiapa berhaji dan tidak berbuat *rafats* (kata-kata kotor) dan tidak berbuat fasik, ia kembali seperti hari dilahirkan ibunya." },
+                    { ar: "التَّزَوُّدُ لِلْحَجِّ بِالْمَالِ الْحَلَالِ أَوْلَى", id: "Berbekal untuk Haji dengan harta yang halal adalah yang paling utama." }
+                ], 
+                dalil: {
+                    quran: [
+                        { text: "وَأَتِمُّوا الْحَجَّ وَالْعُمْرَةَ لِلَّهِ", id_text: "Dan sempurnakanlah ibadah haji dan 'umrah karena Allah.", ref: "QS. Al-Baqarah: 196" },
+                        { text: "الْحَجُّ أَشْهُرٌ مَّعْلُومَاتٌ فَمَن فَرَضَ فِيهِنَّ الْحَجَّ فَلَا رَفَثَ وَلَا فُسُوقَ وَلَا جِدَالَ فِي الْحَجِّ", id_text: "Musim haji itu pada bulan-bulan yang telah dimaklumi. Barangsiapa mengerjakan (ibadah) haji dalam (bulan-bulan) itu, maka janganlah dia berkata jorok (rafats), berbuat maksiat (fusuq) dan bertengkar (jidal) dalam (melakukan ibadah) haji.", ref: "QS. Al-Baqarah: 197" },
+                        { text: "وَتَزَوَّدُوا فَإِنَّ خَيْرَ الزَّادِ التَّقْوَى", id_text: "Berbekallah, dan sesungguhnya sebaik-baik bekal adalah takwa.", ref: "QS. Al-Baqarah: 197" }
+                    ],
+                    hadits: [
+                        "الْحَجُّ الْمَبْرُورُ لَيْسَ لَهُ جَزَاءٌ إِلَّا الْجَنَّةُ (Haji Mabrur tiada balasan kecuali surga)",
+                        "اَلْحَجُّ الْمَبْرُورُ إِطْعَامُ اَلطَّعَامِ وَطِيبُ اَلْكَلَامِ (Haji Mabrur adalah memberi makan dan berkata yang baik)"
+                    ],
+                    atsar: [
+                        { ar: "تَزَوَّدْ لِحَجِّكَ بِأَحْسَنِ الْحَلَالِ", id_text: "Umar bin Khattab: Bekali dirimu dengan yang paling halal dan baik untuk haji." },
+                        { ar: "اَلْمَشَقَّةُ فِي الْحَجِّ كَفَّارَةٌ لِلذُّنُوبِ", id_text: "Para Salaf: Kesulitan dalam haji merupakan penghapus dosa." }
+                    ]
+                }, 
+                pengayaan: "Ibadah haji melatih kesabaran tertinggi dan *equality* (kesetaraan). Dalam konteks sosiologi, haji adalah kongres tahunan terbesar yang menghilangkan batas ras, status, dan kekayaan, mempromosikan persatuan global."
+            },
+            'bab-quran': { 
+                title: "08. Al-Qur'an & Dzikir", 
+                quotes: [
+                    { ar: "اِقْرَءُوا الْقُرْآنَ فَإِنَّهُ يَأْتِي شَفِيعًا لِأَصْحَابِهِ", id: "Bacalah Al-Qur'an, karena sesungguhnya ia akan datang sebagai pemberi syafa'at bagi pembacanya di hari kiamat." },
+                    { ar: "قَلْبٌ بِلَا ذِكْرٍ كَالسَّمَكَةِ بِلَا مَاءٍ", id: "Hati tanpa dzikir ibarat ikan tanpa air (akan mati)." },
+                    { ar: "وَذِكْرُ اللَّهِ أَكْبَرُ", id: "Dan sesungguhnya mengingat Allah (dzikir) adalah lebih besar (keutamaannya)." }
+                ], 
+                dalil: {
+                    quran: [
+                        { text: "وَاتْلُ مَا أُوحِيَ إِلَيْكَ مِنَ الْكِتَابِ", id_text: "Dan bacalah apa yang telah diwahyukan kepadamu, yaitu Al Kitab (Al Quran).", ref: "QS. Al-Ankabut: 45" },
+                        { text: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", id_text: "Ingatlah, hanya dengan mengingati Allah-lah hati menjadi tenteram.", ref: "QS. Ar-Ra'd: 28" },
+                        { text: "وَاذْكُر رَّبَّكَ كَثِيرًا وَسَبِّحْ بِالْعَشِيِّ وَالْإِبْكَارِ", id_text: "Dan sebutlah (nama) Tuhanmu sebanyak-banyaknya serta bertasbihlah di waktu petang dan pagi hari.", ref: "QS. Ali Imran: 41" }
+                    ],
+                    hadits: [
+                        "مَا اجْتَمَعَ قَوْمٌ فِي بَيْتٍ مِنْ بُيُوتِ اللَّهِ يَتْلُونَ كِتَابَ اللَّهِ وَيَتَدَارَسُونَهُ بَيْنَهُمْ إِلَّا نَزَلَتْ عَلَيْهِمُ السَّكِينَةُ (Tidaklah berkumpul suatu kaum di rumah Allah, membaca Al-Qur'an dan mempelajarinya, melainkan turun kepada mereka ketenangan)",
+                        "أَفْضَلُ الْعِبَادَةِ تِلَاوَةُ الْقُرْآنِ (Sebaik-baik ibadah adalah membaca Al-Qur'an)"
+                    ],
+                    atsar: [
+                        { ar: "مَنْ أَرَادَ أَنْ يَعْلَمَ أَنَّهُ يُحِبُّ اللَّهَ، فَلْيَنْظُرْ حُبَّهُ لِلْقُرْآنِ", id_text: "Ibnu Mas'ud: Barangsiapa ingin mengetahui bahwa ia mencintai Allah, maka perhatikanlah cintanya terhadap Al-Qur'an." },
+                        { ar: "اَلذِّكْرُ هُوَ عِمَادُ سَيْرِ الْعَبْدِ إِلَى رَبِّهِ", id_text: "Imam Qusyairi: Dzikir adalah tiang penyangga perjalanan hamba menuju Tuhannya." }
+                    ]
+                }, 
+                pengayaan: "Dzikir adalah praktik *mindfulness* Islami yang terbukti secara neurosains dapat menenangkan sistem saraf, mengurangi kortisol (hormon stres), dan meningkatkan fokus kognitif, menguatkan koneksi spiritual."
+            },
+            'bab-amar': { 
+                title: "09. Amar Ma'ruf & Jihad", 
+                quotes: [
+                    { ar: "مَنْ رَأَى مِنْكُمْ مُنْكَرًا فَلْيُغَيِّرْهُ بِيَدِهِ", id: "Barangsiapa di antara kalian melihat kemungkaran, hendaklah ia mengubah dengan tangannya (kekuasaan)." },
+                    { ar: "جَاهِدُوا أَنْفُسَكُمْ جِهَادًا أَكْبَرَ", id: "Jihadilah nafsu kalian, ia adalah jihad yang paling besar (Jihad Akbar)." },
+                    { ar: "قُلِ الْحَقَّ وَإِنْ كَانَ مُرًّا", id: "Katakanlah kebenaran walau itu pahit." }
+                ], 
+                dalil: {
+                    quran: [
+                        { text: "كُنتُمْ خَيْرَ أُمَّةٍ أُخْرِجَتْ لِلنَّاسِ تَأْمُرُونَ بِالْمَعْرُوفِ وَتَنْهَوْنَ عَنِ الْمُنكَرِ", id_text: "Kamu adalah umat yang terbaik yang dilahirkan untuk manusia, menyuruh kepada yang ma'ruf, dan mencegah dari yang munkar.", ref: "QS. Ali Imran: 110" },
+                        { text: "وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا", id_text: "Dan orang-orang yang berjihad untuk (mencari keridhaan) Kami, benar-benar akan Kami tunjukkan kepada mereka jalan-jalan Kami.", ref: "QS. Al-Ankabut: 69" },
+                        { text: "ادْعُ إِلَىٰ سَبِيلِ رَبِّكَ بِالْحِكْمَةِ", id_text: "Serulah (manusia) kepada jalan Tuhanmu dengan hikmah (kebijaksanaan).", ref: "QS. An-Nahl: 125" }
+                    ],
+                    hadits: [
+                        "أَفْضَلُ الْجِهَادِ كَلِمَةُ حَقٍّ عِنْدَ سُلْطَانٍ جَائِرٍ (Jihad yang paling utama adalah kalimat kebenaran di sisi pemimpin yang zalim)",
+                        "وَلَيْسَ وَرَاءَ ذَلِكَ مِنَ الْإِيمَانِ حَبَّةُ خَرْدَلٍ (Dan tidak ada lagi di belakang itu (dengan hati) seberat biji sawi pun dari iman)"
+                    ],
+                    atsar: [
+                        { ar: "يَنْبَغِي فِي الْأَمْرِ بِالْمَعْرُوفِ وَالنَّهْيِ عَنِ الْمُنْكَرِ أَنْ يَكُونَ بِإِخْلَاصٍ وَعِلْمٍ وَرِفْقٍ وَصَبْرٍ", id_text: "Imam Syafi'i: Amar Ma'ruf harus dilakukan dengan niat yang benar, ilmu, kelembutan, dan kesabaran." },
+                        { ar: "إِنِّي قَدْ وُلِّيتُ عَلَيْكُمْ وَلَسْتُ بِخَيْرِكُمْ", id_text: "Abu Bakar As-Siddiq: Sesungguhnya aku telah diuji untuk memimpin kalian, dan aku bukanlah yang terbaik di antara kalian." }
+                    ]
+                }, 
+                pengayaan: "Amar Ma'ruf Nahi Munkar adalah teori 'Moral Agency' di mana individu memiliki tanggung jawab etis untuk bertindak demi kebaikan sosial. Jihad Akbar (melawan nafsu) adalah fokus pada *self-improvement* (perbaikan diri) yang merupakan prasyarat untuk memimpin orang lain."
+            },
+            'bab-hak': { 
+                title: "10. Hak-Hak & Kekuasaan", 
+                quotes: [
+                    { ar: "لَا تَدْخُلُوا الْجَنَّةَ حَتَّى تُؤْمِنُوا وَلَا تُؤْمِنُوا حَتَّى تَحَابُّوا", id: "Kalian tidak akan masuk surga sampai kalian beriman, dan tidak akan beriman sampai kalian saling mencintai." },
+                    { ar: "لَكُلِّ رَاعٍ رَعِيَّتُهُ وَهُوَ مَسْؤُولٌ عَنْهَا", id: "Setiap pemimpin adalah penggembala dan ia bertanggung jawab atas gembalaannya." },
+                    { ar: "حُبُّنَا فِي اللَّهِ وَبُغْضُنَا فِي اللَّهِ هُوَ أَوْثَقُ عُرَى الْإِيمَانِ", id: "Cinta kita karena Allah dan benci kita karena Allah adalah tali keimanan yang paling kuat." }
+                ], 
+                dalil: {
+                    quran: [
+                        { text: "وَاعْبُدُوا اللَّهَ وَلَا تُشْرِكُوا بِهِ شَيْئًا وَبِالْوَالِدَيْنِ إِحْسَانًا", id_text: "Sembahlah Allah dan janganlah kamu mempersekutukan-Nya dengan sesuatupun. Dan berbuat baiklah kepada dua orang ibu-bapa.", ref: "QS. An-Nisa: 36" },
+                        { text: "إِنَّ اللَّهَ يَأْمُرُكُمْ أَن تُؤَدُّوا الْأَمَانَاتِ إِلَىٰ أَهْلِهَا", id_text: "Sesungguhnya Allah menyuruh kamu menyampaikan amanat kepada yang berhak menerimanya.", ref: "QS. An-Nisa: 58" },
+                        { text: "لَا تَقُولُ لَهُمَا أُفٍّ وَلَا تَنْهَرْهُمَا", id_text: "Maka sekali-kali janganlah kamu mengatakan kepada keduanya perkataan 'ah' (uf) dan janganlah kamu membentak mereka.", ref: "QS. Al-Isra: 23" }
+                    ],
+                    hadits: [
+                        "مَا مِنْ أَمِيرٍ يَلِي أَمْرَ الْمُسْلِمِينَ ثُمَّ لَا يَجْهَدُ لَهُمْ وَلَا يَنْصَحُ إِلَّا لَمْ يَدْخُلْ مَعَهُمُ الْجَنَّةَ (Tidaklah seorang pemimpin yang memimpin urusan muslimin, kemudian ia tidak bersungguh-sungguh dan tidak menasihati mereka, melainkan ia tidak akan masuk surga bersama mereka)",
+                        "اِرْحَمُوا مَنْ فِي الْأَرْضِ يَرْحَمْكُمْ مَنْ فِي السَّمَاءِ (Sayangilah yang di bumi, niscaya kalian disayangi yang di langit)"
+                    ],
+                    atsar: [
+                        { ar: "أَعْظَمُ الْحُقُوقِ بَعْدَ حَقِّ اللَّهِ حَقُّ الْوَالِدَيْنِ، ثُمَّ الْعُلَمَاءِ، ثُمَّ السُّلْطَانِ", id_text: "Imam Al-Ghazali: Hak yang paling agung setelah hak Allah adalah hak orang tua, kemudian hak ulama, kemudian hak penguasa." },
+                        { ar: "اَلْإِمَامُ الْعَادِلُ يَوْمَ الْقِيَامَةِ عَلَى مِنْبَرٍ مِنْ نُورٍ", id_text: "Abu Darda': Seorang pemimpin yang adil di hari kiamat akan berada di mimbar dari cahaya." }
+                    ]
+                }, 
+                pengayaan: "Prinsip `Adl` (Keadilan) dalam bab ini adalah dasar dari 'Social Contract' Islami. Hak dan Kewajiban dipandang setara. Kepemimpinan adalah 'Stewardship' (perwalian), bukan kekuasaan mutlak, sesuai dengan prinsip *mas'uliyyah* (akuntabilitas)."
+            },
+            'bab-halal': { 
+                title: "11. Makanan Halal & Wara'", 
+                quotes: [
+                    { ar: "اَلْوَرَعُ رَأْسُ الدِّينِ", id: "Warā' (kehati-hatian/menghindari syubhat) adalah pokok agama." },
+                    { ar: "تَرْكُ لُقْمَةِ حَرَامٍ خَيْرٌ مِنْ صَلَاةِ أَلْفِ رَكْعَةٍ", id: "Meninggalkan sesuap haram lebih baik daripada shalat seribu rakaat." },
+                    { ar: "اَلْحَلَالُ بَيِّنٌ وَالْحَرَامُ بَيِّنٌ وَبَيْنَهُمَا مُشْتَبِهَاتٌ", id: "Yang halal itu jelas, yang haram itu jelas, dan di antara keduanya ada perkara *syubhat* (tidak jelas hukumnya)." }
+                ], 
+                dalil: {
+                    quran: [
+                        { text: "يَا أَيُّهَا الرُّسُلُ كُلُوا مِنَ الطَّيِّبَاتِ وَاعْمَلُوا صَالِحًا", id_text: "Hai rasul-rasul, makanlah dari makanan yang baik-baik, dan kerjakanlah amal yang saleh.", ref: "QS. Al-Mukminun: 51" },
+                        { text: "كُلُوا مِمَّا فِي الْأَرْضِ حَلَالًا طَيِّبًا وَلَا تَتَّبِعُوا خُطُوَاتِ الشَّيْطَانِ", id_text: "Makanlah yang ada di bumi ini yang halal lagi baik, dan janganlah kamu ikut langkah-langkah syaitan.", ref: "QS. Al-Baqarah: 168" },
+                        { text: "إِنَّ اللَّهَ طَيِّبٌ لَا يَقْبَلُ إِلَّا طَيِّبًا", id_text: "Sesungguhnya Allah itu baik, tidak menerima kecuali yang baik.", ref: "Hadits Qudsi" }
+                    ],
+                    hadits: [
+                        "أَيُّهَا النَّاسُ، إِنَّ اللَّهَ طَيِّبٌ لَا يَقْبَلُ إِلَّا طَيِّبًا (Wahai manusia, sesungguhnya Allah itu baik, tidak menerima kecuali yang baik)",
+                        "اِتَّقِ الشُّبُهَاتِ (Jauhilah perkara-perkara syubhat)"
+                    ],
+                    atsar: [
+                        { ar: "مَنْ أَكَلَ الشُّبُهَاتِ، تَأَخَّرَ عَمَلُهُ بَيْنَ السَّمَاءِ وَالْأَرْضِ", id_text: "Ibrahim bin Adham: Orang yang makan makanan syubhat, amalnya akan tertahan di antara langit dan bumi." },
+                        { ar: "خَيْرُ دِينِكُمْ اَلْوَرَعُ", id_text: "Sufyan Ats-Tsauri: Sebaik-baik agamamu adalah *wara'*-mu." }
+                    ]
+                }, 
+                pengayaan: "Konsep *Wara'* adalah praktik 'Risk Aversion' dalam spiritualitas. Dengan menjauhi *syubhat*, seorang Muslim meminimalkan risiko spiritual dan memastikan kejernihan hati, yang sangat memengaruhi kualitas doa dan ibadah."
+            },
+            'bab-hati': { 
+                title: "12. Penyakit Hati", 
+                quotes: [
+                    { ar: "أَلَا وَإِنَّ فِي الْجَسَدِ مُضْغَةً إِذَا صَلَحَتْ صَلَحَ الْجَسَدُ كُلُّهُ وَإِذَا فَسَدَتْ فَسَدَ الْجَسَدُ كُلُّهُ أَلَا وَهِيَ الْقَلْبُ", id: "Ketahuilah, sesungguhnya dalam jasad ada segumpal daging. Jika ia baik, maka baiklah seluruh jasad. Jika ia rusak, maka rusaklah seluruh jasad. Ketahuilah, itulah hati (Al-Qalb)." },
+                    { ar: "اَلْحَسَدُ يَأْكُلُ الْحَسَنَاتِ كَمَا تَأْكُلُ النَّارُ الْحَطَبَ", id: "Dengki (Hasad) memakan kebaikan seperti api memakan kayu bakar." },
+                    { ar: "اَلرِّيَاءُ الشِّرْكُ الْأَصْغَرُ", id: "Riya' (pamer) adalah syirik kecil." }
+                ], 
+                dalil: {
+                    quran: [
+                        { text: "يَوْمَ لَا يَنفَعُ مَالٌ وَلَا بَنُونَ إِلَّا مَنْ أَتَى اللَّهَ بِقَلْبٍ سَلِيمٍ", id_text: "Pada hari itu harta dan anak-anak laki-laki tidak berguna, kecuali orang-orang yang menghadap Allah dengan hati yang bersih.", ref: "QS. Asy-Syu'ara: 88-89" },
+                        { text: "وَإِنَّ كَثِيرًا مِّنَ النَّاسِ لَفَاسِقُونَ", id_text: "Dan sesungguhnya kebanyakan manusia adalah orang-orang yang fasik.", ref: "QS. Al-Ma'idah: 49" },
+                        { text: "وَلَا تَمْشِ فِي الْأَرْضِ مَرَحًا", id_text: "Dan janganlah kamu berjalan di muka bumi ini dengan sombong.", ref: "QS. Al-Isra: 37" }
+                    ],
+                    hadits: [
+                        "لَا يَدْخُلُ الْجَنَّةَ مَنْ كَانَ فِي قَلْبِهِ مِثْقَالُ ذَرَّةٍ مِنْ كِبْرٍ (Tidak akan masuk surga orang yang di dalam hatinya terdapat kesombongan sebesar biji sawi)",
+                        "إِنَّ أَخْوَفُ مَا أَخَافُ عَلَيْكُمُ الشِّرْكُ الْأَصْغَرُ (Sesungguhnya yang paling aku takutkan atas kalian adalah syirik kecil, yaitu riya')"
+                    ],
+                    atsar: [
+                        { ar: "تَرْكُ الْعَمَلِ لِأَجْلِ النَّاسِ رِيَاءٌ، وَالْعَمَلُ لِأَجْلِ النَّاسِ شِرْكٌ، وَالْإِخْلَاصُ أَنْ يُعَافِيَكَ اللَّهُ مِنْهُمَا", id_text: "Fudhail bin Iyadh: Meninggalkan amal karena manusia adalah riya', dan beramal karena manusia adalah syirik. Ikhlas adalah bila Allah menyelamatkanmu dari keduanya." },
+                        { ar: "أَرْبَعَةٌ مِنْ أُمَّهَاتِ الْأَمْرَاضِ الْقَلْبِيَّةِ: الْكِبْرُ، وَالْعُجْبُ، وَالْحَسَدُ، وَالرِّيَاءُ", id_text: "Ahli Hikmah: Empat penyakit hati yang mematikan: sombong (*kibr*), membanggakan diri (*ujub*), dengki (*hasad*), dan pamer (*riya'*)." }
+                    ]
+                }, 
+                pengayaan: "Bab ini berfokus pada *Cognitive Behavioral Therapy* (CBT) spiritual. Dengan mengenali dan memerangi penyakit hati (kognisi yang salah), seseorang dapat mengubah perilaku lahiriahnya. Hasad dan Kibr adalah bentuk kecacatan mental yang menghalangi kebahagiaan sejati."
+            },
+            'bab-selamat': { 
+                title: "13. Perkara Keselamatan", 
+                quotes: [
+                    { ar: "اِعْمَلْ لِدُنْيَاكَ كَأَنَّكَ تَعِيشُ أَبَدًا وَاعْمَلْ لِآخِرَتِكَ كَأَنَّكَ تَمُوتُ غَدًا", id: "Beramallah untuk duniamu seakan engkau hidup selamanya, dan beramallah untuk akhiratmu seakan engkau mati besok." },
+                    { ar: "قُنْ فِي الدُّنْيَا كَأَنَّكَ غَرِيبٌ أَوْ عَابِرُ سَبِيلٍ", id: "Jadilah di dunia ini seperti orang asing atau orang yang sekadar melewati jalan." },
+                    { ar: "عَلَيْكُمْ بِالرِّضَا وَالتَّسْلِيمِ", id: "Wajib atas kalian untuk Ridha (menerima) dan Taslim (berserah diri)." }
+                ], 
+                dalil: {
+                    quran: [
+                        { text: "قُل لَّن يُصِيبَنَا إِلَّا مَا كَتَبَ اللَّهُ لَنَا", id_text: "Katakanlah: 'Sekali-kali tidak akan menimpa kami melainkan apa yang telah ditetapkan Allah bagi kami.'", ref: "QS. At-Taubah: 51" },
+                        { text: "وَتَزَوَّدُوا فَإِنَّ خَيْرَ الزَّادِ التَّقْوَى", id_text: "Berbekallah, dan sesungguhnya sebaik-baik bekal adalah takwa.", ref: "QS. Al-Baqarah: 197" },
+                        { text: "لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ", id_text: "Janganlah kamu berputus asa dari rahmat Allah.", ref: "QS. Az-Zumar: 53" }
+                    ],
+                    hadits: [
+                        "عَجَبًا لِأَمْرِ الْمُؤْمِنِ إِنَّ أَمْرَهُ كُلَّهُ خَيْرٌ (Sungguh menakjubkan urusan seorang mukmin, semua urusannya adalah kebaikan)",
+                        "اَلْكَيِّسُ مَنْ دَانَ نَفْسَهُ وَعَمِلَ لِمَا بَعْدَ الْمَوْتِ (Orang yang cerdas adalah yang mengoreksi dirinya dan beramal untuk setelah kematian)"
+                    ],
+                    atsar: [
+                        { ar: "خَيْرُ الْقُلُوبِ مَا جَمَعَ الْخَوْفَ وَالرَّجَاءَ", id_text: "Hasan Al-Basri: Sebaik-baik hati adalah yang seimbang antara *Khawf* (cemas/takut) dan *Raja'* (harapan)." },
+                        { ar: "اَلتَّوَكُّلُ يَجِبُ أَنْ يَكُونَ مَعَهُ الْإِخْتِيَارُ", id_text: "Imam Qusyairi: Tawakkal (berserah diri) harus disertai dengan *Ikhtiar* (usaha)." }
+                    ]
+                }, 
+                pengayaan: "Bab ini menjelaskan konsep *Existential Resilience*. Menerima qada' dan qadar menciptakan ketenangan (Ridha), yang merupakan penangkal utama dari kecemasan dan stres modern. Harapan dan Cemas harus seimbang agar tidak terjerumus pada putus asa atau merasa aman dari makar Allah."
+            },
+            'bab-aqidah': { 
+                title: "14. Akidah Aswaja", 
+                quotes: [
+                    { ar: "اَلْأَشَاعِرَةُ وَالْمَاتُرِيدِيَّةُ هُمُ الْفِرْقَةُ النَّاجِيَةُ", id: "Asy'ariyah dan Maturidiyah adalah golongan yang selamat (Al-Firqah An-Nājiyah)." },
+                    { ar: "اَلْإِيمَانُ هُوَ التَّصْدِيقُ بِالْقَلْبِ وَالْإِقْرَارُ بِاللِّسَانِ وَالْعَمَلُ بِالْأَرْكَانِ", id: "Iman adalah membenarkan dengan hati, mengakui dengan lisan, dan beramal dengan anggota badan." },
+                    { ar: "اَلْخَلْقُ وَالْكَسْبُ", id: "Penciptaan (perbuatan) adalah dari Allah, dan *kasb* (usaha/pilihan) adalah dari hamba." }
+                ], 
+                dalil: {
+                    quran: [
+                        { text: "وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ", id_text: "Dan Dia Maha Kuasa atas segala sesuatu.", ref: "QS. Al-Ma'idah: 120" },
+                        { text: "اللَّهُ خَالِقُ كُلِّ شَيْءٍ", id_text: "Allah menciptakan segala sesuatu.", ref: "QS. Az-Zumar: 62" },
+                        { text: "لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ", id_text: "Ia mendapat pahala (dari kebajikan) yang diusahakannya dan ia mendapat siksa (dari kejahatan) yang dikerjakannya.", ref: "QS. Al-Baqarah: 286" }
+                    ],
+                    hadits: [
+                        "تَفَرَّقَتْ أُمَّتِي عَلَى ثَلَاثٍ وَسَبْعِينَ مِلَّةً، كُلُّهُمْ فِي النَّارِ إِلَّا وَاحِدَةً، وَهِيَ الْجَمَاعَةُ (Umatku akan terpecah menjadi 73 golongan... semuanya di neraka kecuali satu, yaitu Al-Jama'ah)",
+                        "مَنْ كَانَ عَلَى مِثْلِ مَا أَنَا عَلَيْهِ الْيَوْمَ وَأَصْحَابِي (Yaitu yang berada di atas jalanku dan jalan para Sahabatku hari ini)"
+                    ],
+                    atsar: [
+                        { ar: "اَلْقَوْلُ فِي كِتَابِ اللَّهِ وَسُنَّةِ نَبِيِّهِ", id_text: "Imam Asy'ari: Kami memegang teguh Al-Qur'an dan Sunnah Nabi." },
+                        { ar: "أَهْلُ السُّنَّةِ وَسَطٌ بَيْنَ الْجَبْرِيَّةِ وَالْمُعْتَزِلَةِ", id_text: "Ulama Akidah: Ahlussunnah wal Jama'ah adalah jalan tengah, tidak seperti Jabariyah (fatalis) dan Mu'tazilah (kehendak bebas mutlak)." }
+                    ]
+                }, 
+                pengayaan: "Akidah Aswaja adalah *Theological Balance*, menengahi antara fatalisme (Jabariyah) dan rasionalisme ekstrem (Mu'tazilah), menegaskan bahwa Allah adalah Pencipta segalanya, namun manusia memiliki kehendak parsial (*Ikhtiar*) yang dihisab."
+            },
+            'bab-penutup': { 
+                title: "15. Penutup", 
+                quotes: [
+                    { ar: "وَاللَّهُ يَقُولُ الْحَقَّ وَهُوَ يَهْدِي السَّبِيلَ", id: "Dan Allah mengatakan kebenaran dan Dia menunjuki jalan." },
+                    { ar: "كُلُّ ابْنِ آدَمَ خَطَّاءٌ وَخَيْرُ الْخَطَّائِينَ التَّوَّابُونَ", id: "Setiap anak Adam pasti berbuat salah, dan sebaik-baik orang yang berbuat salah adalah yang bertaubat." },
+                    { ar: "اَلتَّوْبَةُ النَّدَمُ", id: "Taubat adalah penyesalan." }
+                ], 
+                dalil: {
+                    quran: [
+                        { text: "وَتُوبُوا إِلَى اللَّهِ جَمِيعًا أَيُّهَ الْمُؤْمِنُونَ لَعَلَّكُمْ تُفْلِحُونَ", id_text: "Dan bertaubatlah kamu sekalian kepada Allah, hai orang-orang yang beriman supaya kamu beruntung.", ref: "QS. An-Nur: 31" },
+                        { text: "حَتَّىٰ إِذَا جَاءَ أَحَدَهُمُ الْمَوْتُ قَالَ رَبِّ ارْجِعُونِ لَعَلِّي أَعْمَلُ صَالِحًا فِيمَا تَرَكْتُ", id_text: "Hingga apabila datang kematian kepada seorang dari mereka, dia berkata, 'Ya Tuhanku kembalikanlah aku (ke dunia), agar aku berbuat amal yang saleh terhadap yang telah aku tinggalkan.'", ref: "QS. Al-Mukminun: 99-100" },
+                        { text: "وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ", id_text: "Dan tidak ada taufik bagiku melainkan dengan (pertolongan) Allah.", ref: "QS. Hud: 88" }
+                    ],
+                    hadits: [
+                        "اَلتَّوْبَةُ تَجُبُّ مَا قَبْلَهَا (Taubat menghapus dosa-dosa sebelumnya)",
+                        "اَلنَّدَمُ تَوْبَةٌ (Penyesalan adalah Taubat)"
+                    ],
+                    atsar: [
+                        { ar: "اَلْقَلْبُ مِثْلُ الْأَرْضِ، وَالْعَمَلُ الصَّالِحُ مِثْلُ الْبَذْرِ", id_text: "Umar bin Abdul Aziz: Hati itu bagaikan tanah, amal saleh adalah benihnya." },
+                        { ar: "آخِرُ مَا نُوصِي بِهِ حُسْنُ الْخَاتِمَةِ", id_text: "Imam Al-Haddad: Akhir dari segala nasihat ini adalah memohon Husnul Khatimah (akhir yang baik)." }
+                    ]
+                }, 
+                pengayaan: "Bab ini berfokus pada 'End-of-Life Planning' spiritual, di mana Taubat, Dzikir, dan Tafakkur (perenungan) menjadi persiapan terakhir untuk menghadapi kematian, memastikan *Husnul Khatimah*."
+            }
+        };
+        
+    </script>
+</body>
+</html>
